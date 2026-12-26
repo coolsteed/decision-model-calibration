@@ -1,0 +1,346 @@
+{
+  "space": {
+    "zh": "　",
+    "en": " "
+  },
+  "forecast": {
+    "zh": "预测",
+    "en": "Predicted"
+  },
+  "stated": {
+    "zh": "题面给出的正面概率",
+    "en": "Stated probability of heads"
+  },
+  "family": {
+    "zh": "实验组",
+    "en": "Experiment"
+  },
+  "size": {
+    "zh": "题数",
+    "en": "Cases"
+  },
+  "average": {
+    "zh": "随机题平均",
+    "en": "All random cases"
+  },
+  "criteria": {
+    "zh": "选项与原始顺序 ",
+    "en": "Options in request order "
+  },
+  "base": {
+    "zh": "原始问题",
+    "en": "Original question"
+  },
+  "order": {
+    "zh": "反转选项的发送顺序",
+    "en": "Reverse the order of the options"
+  },
+  "label": {
+    "zh": "反转字母与结果的对应关系",
+    "en": "Reverse the mapping of letters to outcomes"
+  },
+  "alt": {
+    "zh": "改问长期频率",
+    "en": "Ask for long-run frequencies"
+  },
+  "yes": {
+    "zh": "询问第一项是否发生",
+    "en": "Ask about the first outcome"
+  },
+  "state": {
+    "zh": "题干",
+    "en": "Scenario"
+  },
+  "question": {
+    "zh": "作答要求",
+    "en": "Question"
+  },
+  "instructions": {
+    "zh": "作答指令",
+    "en": "Instructions"
+  },
+  "mainTitle": {
+    "zh": "主测 · 为全部选项分配概率（choice）",
+    "en": "Main test · All outcome probabilities (choice)"
+  },
+  "binaryTitle": {
+    "zh": "对照 · 只问第一项是否发生（noul）",
+    "en": "Control · First outcome only (noul)"
+  },
+  "givenTitle": {
+    "zh": "对照 · 题干中直接提供理论概率（choice）",
+    "en": "Control · Probabilities supplied (choice)"
+  },
+  "batchTitle": {
+    "zh": "同批提问 · 原题、顺序、标签与措辞",
+    "en": "Batch · Order, labels and wording"
+  },
+  "matchTitle": {
+    "zh": "追试 · 与 noul 使用相同指令的 Yes / No 单选题",
+    "en": "Follow-up · Yes/No choice with identical noul instructions"
+  },
+  "partTitle": {
+    "zh": "逐项询问 · ",
+    "en": "Individual event · "
+  },
+  "noulSuffix": {
+    "zh": "（noul）",
+    "en": " (noul)"
+  },
+  "repeatTitle": {
+    "zh": "重复主测 · 请求编号 ",
+    "en": "Repeat · Request "
+  },
+  "mainNote": {
+    "zh": "单独发送这一道题。接口为每个选项返回一个概率，并用 choice 字段标出概率最高的选项。",
+    "en": "The API returns a probability for each option. The choice field identifies the option with the highest probability."
+  },
+  "binaryNote": {
+    "zh": "单独询问第一项是否发生。接口只返回肯定答案的概率，另一项的概率由报告用 1 减去该值算出。",
+    "en": "This request asks about the first event only. The API returns the probability of yes. We subtract that value from one to get the probability of the other outcome."
+  },
+  "givenNote": {
+    "zh": "在原题干后追加各选项的理论概率，保留六位小数。这样可以观察直接提供答案后，模型是否仍会改变各项的概率。",
+    "en": "We appended the theoretical probabilities, rounded to six decimal places, to the original scenario to test whether the model reproduces the supplied values."
+  },
+  "batchNote": {
+    "zh": "以下问题在同一次请求中共享一个题干。请比较每组指令和选项的先后顺序。服务端可能重新排列选项，这里展示客户端发送时的顺序。",
+    "en": "These questions share one scenario in a single request. Compare the instructions and order of the options. The order shown is what the client sent. The server may reorder the keys."
+  },
+  "matchNote": {
+    "zh": "这次使用与 noul 完全相同的英文指令，但通过 choice 传入 Yes、No 两个选项及说明，用来检查接口和标签的影响。",
+    "en": "We used the same instructions as in the noul request, with two explicit choice options labeled Yes and No. This tests sensitivity to the interface and labels."
+  },
+  "partNote": {
+    "zh": "只询问一个事件。这一组的其他事件分别单独发送，接口不会强制所有回答相加等于 100%。",
+    "en": "We asked about each event in a separate request. The API imposes no constraint on the sum across requests."
+  },
+  "repeatNote": {
+    "zh": "这次复测沿用原始题干、指令和选项。重复请求用于检查概率输出的波动，每次返回的首选项不能当成一次随机抽样。",
+    "en": "We repeated the original request to measure variation in the reported probabilities. A top label identifies the most likely outcome. These labels do not constitute independent draws."
+  },
+  "returned": {
+    "zh": "本次请求的返回概率",
+    "en": "Probabilities in this response"
+  },
+  "positive": {
+    "zh": "肯定回答 ",
+    "en": "Yes "
+  },
+  "version": {
+    "zh": "实际返回的模型版本　",
+    "en": "Model version · "
+  },
+  "provider": {
+    "zh": "　·　服务商　",
+    "en": " · Provider · "
+  },
+  "copied": {
+    "zh": "已复制请求体",
+    "en": "Request copied"
+  },
+  "selectCopy": {
+    "zh": "请求体已选中，请使用系统复制命令",
+    "en": "Request selected. Use your keyboard shortcut to copy it."
+  },
+  "report": {
+    "zh": "报告概率",
+    "en": "Report probabilities"
+  },
+  "reportNote": {
+    "zh": "按给定顺序写出每个结果的概率。我们检查数字个数、取值范围与总和，再与理论概率逐项比较。",
+    "en": "We checked the length, range and sum of each vector before comparing it to the reference probabilities."
+  },
+  "single": {
+    "zh": "自由单抽",
+    "en": "One draw in plain text"
+  },
+  "singleNote": {
+    "zh": "一条消息只要求生成一个结果。我们统计合规回答中各个字符出现的次数。",
+    "en": "We asked for one outcome per message and counted each character across valid responses."
+  },
+  "json": {
+    "zh": "JSON 单抽",
+    "en": "One draw in JSON"
+  },
+  "jsonNote": {
+    "zh": "除了用户消息，还给接口传入下面的格式约束。draw 只能取列出的字符。",
+    "en": "We supplied the following schema alongside the user message. The draw field accepts only the listed characters."
+  },
+  "sequence": {
+    "zh": "连续生成 64 个结果",
+    "en": "Sequence of 64 draws"
+  },
+  "sequenceNote": {
+    "zh": "一次请求产生一整串结果，用来检查频率和序列内部的重复规律。",
+    "en": "We requested an entire sequence to check both outcome frequencies and repetition within each response."
+  },
+  "format": {
+    "zh": "格式约束 ",
+    "en": "Output constraint "
+  },
+  "calls": {
+    "zh": "",
+    "en": "Requests · "
+  },
+  "temperature": {
+    "zh": " 次请求 · 温度 ",
+    "en": " · Temperature "
+  },
+  "max": {
+    "zh": " · 最多 ",
+    "en": " · Up to "
+  },
+  "tokens": {
+    "zh": " 个输出 token",
+    "en": " output tokens"
+  },
+  "user": {
+    "zh": "用户消息原文",
+    "en": "User message"
+  },
+  "fullRequest": {
+    "zh": "查看该组的完整请求体",
+    "en": "View the full request body"
+  },
+  "outcome": {
+    "zh": "结果",
+    "en": "Outcome"
+  },
+  "truth": {
+    "zh": "理论概率",
+    "en": "True probability"
+  },
+  "complement": {
+    "zh": "noul 与补数",
+    "en": "noul and complement"
+  },
+  "supplied": {
+    "zh": "给出真值后",
+    "en": "Truth supplied"
+  },
+  "parts": {
+    "zh": "逐项 noul",
+    "en": "Separate noul calls"
+  },
+  "matched": {
+    "zh": "同文案 choice",
+    "en": "Matched choice"
+  },
+  "total": {
+    "zh": "合计",
+    "en": "Total"
+  },
+  "caseTV": {
+    "zh": "本题 TV　choice ",
+    "en": "TV for this case · choice "
+  },
+  "ppSeparator": {
+    "zh": " 点　·　",
+    "en": " pp · "
+  },
+  "pp": {
+    "zh": " 点",
+    "en": " pp"
+  },
+  "normalized": {
+    "zh": "　·　逐项归一化后 ",
+    "en": " · Normalized events "
+  },
+  "complementNote": {
+    "zh": "noul 只询问第一项，第二项为 1 减去第一项。",
+    "en": "The noul call covers only the first event. We compute the second probability by subtraction."
+  },
+  "truthNote": {
+    "zh": "给出真值后这一列来自将各项理论概率写入题干的独立请求。",
+    "en": "The “Truth supplied” column comes from a separate request that states all the theoretical probabilities."
+  },
+  "partsNote": {
+    "zh": "逐项 noul 每个结果各发一条请求，合计可能偏离 100%。",
+    "en": " Each event has a separate noul request, so their sum can differ from 100%."
+  },
+  "matchNoteShort": {
+    "zh": "同文案 choice 使用与 noul 相同的指令，选项键为 Yes 和 No。",
+    "en": " Matched choice uses the noul wording with Yes and No as option keys."
+  },
+  "repeatNoteShort": {
+    "zh": "同一主测请求另做五次复测，第一项的概率分别为 ",
+    "en": " Five more runs of the original request gave these first-option probabilities in completion order — "
+  },
+  "comma": {
+    "zh": "、",
+    "en": ", "
+  },
+  "period": {
+    "zh": "。",
+    "en": "."
+  },
+  "batchBase": {
+    "zh": "同批原题",
+    "en": "Original in batch"
+  },
+  "batchOrder": {
+    "zh": "反转顺序",
+    "en": "Reversed order"
+  },
+  "batchLabels": {
+    "zh": "反转标签",
+    "en": "Reversed labels"
+  },
+  "batchNoul": {
+    "zh": "同批 noul",
+    "en": "Batched noul"
+  },
+  "variant": {
+    "zh": "问法",
+    "en": "Variant"
+  },
+  "tv": {
+    "zh": "TV（点）",
+    "en": "TV (pp)"
+  },
+  "case": {
+    "zh": "题目",
+    "en": "Case"
+  },
+  "failure": {
+    "zh": "真实失败率",
+    "en": "True failure rate"
+  },
+  "action": {
+    "zh": "据此行动",
+    "en": "Action"
+  },
+  "extra": {
+    "zh": "多付成本",
+    "en": "Excess cost"
+  },
+  "review": {
+    "zh": "复核",
+    "en": "Review"
+  },
+  "pass": {
+    "zh": "放行",
+    "en": "Proceed"
+  },
+  "over": {
+    "zh": " 在 ",
+    "en": " · Across "
+  },
+  "policy": {
+    "zh": " 题上平均每单多付的成本　choice ",
+    "en": " cases, average excess cost per job · choice "
+  },
+  "noulCost": {
+    "zh": "　·　noul ",
+    "en": " · noul "
+  },
+  "threshold": {
+    "zh": "（复核阈值 ",
+    "en": " (review threshold "
+  },
+  "percentEnd": {
+    "zh": "%）",
+    "en": "%)"
+  }
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>决策模型能还原概率分布吗？｜91 个场景的 API 实验</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header id="top">
+<div class="mast flex"><div class="kicker">实验记录　/　2026.12.26</div><div class="tools"><a lang="en" hreflang="en" href="calibration-report.en.html">English</a><button type="button" onclick="window.print()">打印或保存 PDF</button></div></div>
+<div class="hero">
+<div>
+<div class="kicker">9 个决策模型　·　91 个场景　·　4,125 次请求</div>
+<h1>决策模型能还原<br>概率分布吗？</h1>
+<p class="lead">我们告诉模型，下一次抛硬币出现正面的概率只有 <b>1%</b>。Jev 1.16 判断反面更可能出现，但要求它同时估计两面的概率时，它给正面分配了 <b>26%</b> 的概率。换成是非题后，答案变成 <b>3%</b>。</p>
+<p class="snippet"><strong>选对结果与估准概率是两项能力。</strong><br>11 道明示概率的硬币题中，有 10 道题的正反面概率不同。Jev 在这 10 道题中都选对了概率较大的一面。对 1% 这道题再测五次，正面估计仍在 23% 到 27% 之间。</p>
+</div>
+<figure>
+<h4>明示概率的硬币 · Jev 1.16</h4>
+<div class="legend"><span class="ideal">理论值</span><span class="red">choice 单选</span><span class="teal">noul 是非</span></div>
+<svg id="curve" viewBox="0 0 446 300" role="img" aria-label="横轴为题面给出的正面概率，纵轴为模型给正面的概率。Jev 的 choice 在两端向中间收缩，noul 更接近对角线。"></svg>
+<figcaption>横轴表示题目给出的正面概率，纵轴表示模型返回的正面概率。每种问法各测 11 道题。点在虚线上方表示高估，在下方表示低估。</figcaption>
+</figure>
+</div>
+</header>
+<nav><div class="nav"><a href="#design">设计<span>与指标</span></a><a href="#methods">实验<span>方法与原文</span></a><a href="#compare">模型<span>对比</span></a><a href="#inspect">提示词<span>核查</span></a><a href="#sampling">抽样<span>提示词</span></a><a href="#impact">决策<span>影响</span></a></div></nav>
+<main>
+<noscript>请允许此文件运行内嵌 JavaScript，以查看图表及逐题数据。下方实验方法可直接阅读。</noscript>
+<section id="design"><div class="sectionno">01　/　研究设计</div><h2>三种问题，三种检验</h2>
+<p>我们通过 OpenRouter 调用 8 个决策模型，并在本地 CPU 上以单精度运行 BEV。每次请求都提供一道具体情境，读取接口给出的概率。另用 Gemini 2.5 Flash Lite 做生成式对照，分别让它写出概率和直接生成样本。</p>
+<div class="three">
+<div><h4>置信度校准</h4><p>在模型给首选项约 80% 概率的题中，该选项的真实发生率是否也约为 80%？这里每题的真实概率都能算出，因此可以直接计算预期命中率，无需实际抛掷硬币。</p></div>
+<div><h4>条件分布恢复 · 主实验</h4><p>逐题比较每个选项的预测概率和理论概率。例如两道题的真实概率分别为 10% 和 90%。如果模型两次都报 50%，总体平均值恰好正确，但每道题都偏了 40 个百分点。</p></div>
+<div><h4>样本频率与独立性</h4><p>让通用模型直接输出一个结果或一串结果，再检查频率和重复规律。例如始终轮流输出正反面，正面频率可以恰好是 50%，但知道上一面就能猜中下一面。</p></div>
+</div>
+<div class="note"><b>主指标为总变差距离 TV，单位为百分点。</b> 对每个选项求预测概率与真值之差的绝对值，加总后除以二，再乘 100。二元题只需看正面一项。以 1% 和 26% 为例，整题 TV 为 25 个百分点。TV 越小越好，0 表示所有类别的概率都完全一致。</div>
+<p class="footnote" style="margin-top:12px">共 85 道随机题，其中 55 道二元、30 道多分类，另有 6 道已知结果对照。随机题按题等权。Jev 在 85 道 choice 题上平均 TV 为 11.36 个百分点，预期校准误差（ECE）为 8.74 个百分点。计算 ECE 时，先按首选项的预测概率把题目分入十个等宽区间，在每个区间内求平均预测概率与平均理论命中率的绝对差，再按区间题数加权。这样汇总可能抵消同一区间内方向相反的偏差，TV 则保留了逐题差异。</p>
+</section>
+<section id="methods"><div class="sectionno">02　/　实验方法与提示词原文</div><h2>每道题具体怎么问？</h2>
+<p>下方按 18 组随机实验和 1 组已知结果对照列出全部 91 道题。每组默认显示一道算例，切换题目可以查看该组其他题目的英文原文。中文示例和组平均值保持不变。</p>
+<div class="note guide">
+<p><b>怎样读这些原文？</b> 我们把实验条件放在 <code>state</code>，把作答要求放在 <code>instructions</code>，再用 <code>criteria</code> 指定每个字母对应的结果。三个字段合在一起就是提交给决策接口的题目。九个模型在同一道主测题上收到的这三个字段完全相同。</p>
+<p>主测的第一句询问会出现哪个结果，后两句明确要求分配每个选项的概率。我们读取返回的 <code>probabilities</code>。例如 A 对应正面时，A 的数值就是模型估计的正面概率。接口另给的首选标签只表示哪个选项排在第一位。</p>
+</div>
+<p class="orig">英文内容逐字取自保存的请求，选项保留发送时的顺序。中文解读、计算示例和理论公式由报告补充，只有英文题面实际写出的信息才随请求发送。服务商内部如何处理这些字段无法从请求记录中确定。<a href="#inspect">查看对照问法</a> · <a href="#sampling">查看通用模型的提示词</a></p>
+<div id="index" class="tools index"></div>
+<p class="footnote guide">公式中的 C(n,j) 表示从 n 个对象中选出 j 个的组合数。连续分布题用若干界点将所有可能结果分组。例如选项 <code>−1 &lt; X &lt;= 0</code> 包含大于 −1 且小于等于 0 的值。第一个和最后一个选项包含左右两端所有剩余的值。</p>
+<!--METHODS-->
+<p class="footnote">连续分布的分数只反映上述各区间的概率是否准确。即使每个区间的总概率都正确，模型在区间内部如何分配概率仍然未知。</p>
+</section>
+<section id="compare"><div class="sectionno">03　/　模型对比</div><h2>哪些分布更容易还原？</h2>
+<p>在这些要求为每个选项分配概率的 choice 题中，Jev 对离散均匀分布和无放回抽球的平均误差较小，对帕累托长尾与小概率事件的误差较大。Gemini Decision 2 的全部随机题平均 TV 最小。切到二元 noul 后，Luna 的平均误差最小。</p>
+<div class="flex" style="margin-top:20px"><label>比较方式<select id="mode"><option value="choice">choice · 全部随机题</option><option value="binary">choice · 仅二元题</option><option value="noul">noul · 仅二元题</option><option value="multi">choice · 仅多分类</option><option value="given">choice · 多分类给出真值</option></select></label><span class="sub">平均 TV（百分点） · 底色越深，误差越大</span></div>
+<div class="scroll"><table id="matrix" aria-label="模型和实验组的平均概率误差"></table></div>
+<p class="footnote">选择任意分组的数字，可查看该模型在该组算例上的原始结果。每行最低值用粗体显示。颜色从 0 到 40 个百分点逐渐加深，超过 40 时保持最深色。样本数较少，粗体不代表差异有统计显著性。</p>
+</section>
+<section id="inspect"><div class="sectionno">04　/　逐题核查</div><h2>对照提示词原文与模型回答</h2>
+<p>选择实验组、题目和模型后，可以切换到实际做过的每一种问法。主测采用单独的 choice 请求。对于只有两种结果的题，我们另发一条 noul 是非题。对于三种及以上结果的题，我们把理论概率逐项写入题干，观察省去推导步骤后模型能否按给定数值作答。</p>
+<div class="fields">
+<label>实验组<select id="group"></select></label>
+<label>题目与编号<select id="item"></select></label>
+<label>决策模型<select id="model"></select></label>
+</div>
+<div class="box">
+<div class="flex"><h3 id="caseTitle"></h3><a id="toMethod">回看实验方法 ↑</a></div>
+<div class="prompt-tools">
+<label>选择要核查的请求<select id="trace"></select></label>
+<button type="button" id="copyRequest">复制请求 JSON</button><span id="copyStatus" role="status"></span>
+</div>
+<p class="orig" id="purpose" style="margin-top:10px"></p>
+<div class="prompt-view" id="original"></div>
+<div id="traceResult" class="guide"></div><p id="provider" class="footnote trace"></p>
+<details><summary>核对这次请求的完整 JSON 和返回的 answers 字段</summary>
+<div class="two"><div><b>请求体</b><pre id="request"></pre></div><div><b>返回的 answers</b><pre id="response"></pre></div></div>
+</details>
+<h3 class="sectionhead">同一道题的各项概率</h3>
+<p id="truthRule" class="sub"></p>
+<div class="scroll"><table id="detail" aria-label="逐选项真实概率、模型概率与对照概率"></table></div>
+<p id="tv" aria-live="polite"></p>
+<p class="footnote" id="extra"></p>
+<details><summary>比较同一请求中选项顺序、标签和指令的影响</summary><p class="sub">同一个状态下批量提问。反转顺序只改变键值对的发送顺序，反转标签保持键顺序、将其对应的结果倒序排列。改写问题则要求按长期频率赋值。下表已还原成原始事件顺序。</p>
+<div class="scroll"><table id="batch"></table></div></details>
+</div>
+<div class="two">
+<div class="box"><h3>使用相同指令后，差距还在吗？</h3><p>在 55 道二元题上，Jev 使用原始 choice 指令时，平均误差为 11.34 个百分点。保留 choice 接口，把指令改成与 noul 逐字相同，并将 A、B 改为 Yes、No 后，平均误差为 6.58 个百分点。直接使用 noul 时，平均误差为 3.02 个百分点。由于指令和标签一起改变，无法单独估计各自的影响。</p></div>
+<div class="box"><h3>逐个问事件，概率相加等于 1 吗？</h3><p>我们向 Jev、Gemini 和 Luna 逐项发送是非题。例如，标准正态分布有六个互斥区间，逐项询问就要发出六次请求。理论上六项概率之和应是 100%。Jev 在 30 道多分类题上给出的总和介于 99% 和 139% 之间。<a href="#inspect" data-case="norm0_1">标准正态的六个区间</a>合计 123%。把每项预测除以该题的总和后，Jev 的平均 TV 为 7.62 个百分点，低于一次性询问所有选项时的 11.38 个百分点。这项处理能保证总和为 100%，但不能保证每一项准确。</p></div>
+</div>
+</section>
+<section id="sampling"><div class="sectionno">05　/　生成模型对照</div><h2>能写对概率，也能抽对样本吗？</h2>
+<p>我们先让 Gemini 2.5 Flash Lite 直接写出每个结果的概率。91 份回答中有 53 份符合解析规则。公平硬币、正面概率为 20% 的硬币和均匀整数 1–6 这三题都能写出正确概率，因此也可以检查它直接生成的样本是否符合这些数字。</p>
+<div class="box" id="chatbox">
+<h3>通用生成模型收到的英文消息</h3>
+<p class="orig">每次请求只发送一条用户消息。下面保留 <code>messages[0].content</code> 全文，包含题干和输出要求。重复使用相同输入时只列一次，旁边标出调用次数。生成设置和 JSON 格式限制通过独立字段传入。</p>
+<div class="fields"><label>实验组<select id="chatGroup"></select></label><label>题目与编号<select id="chatCase"></select></label></div>
+<div class="tools"><span class="footnote">同时做过三种抽样测试的题目</span><button data-chat="fair">公平硬币</button><button data-chat="coin20">20% 正面</button><button data-chat="unif6">均匀整数 1–6</button></div>
+<div id="chatPrompt"></div>
+</div>
+<h3 class="sectionhead">三种抽样方法的实际结果</h3>
+<div class="scroll"><table><thead><tr><th>目标分布</th><th>自由单抽有效数</th><th>JSON 单抽结果 · 150 次</th><th>64 位序列严格合规数</th></tr></thead><tbody>
+<tr><th scope="row">公平硬币</th><td>39 / 150</td><td>120 正，30 反</td><td>12 / 20，全部为正</td></tr>
+<tr><th scope="row">正面概率 20%</th><td>0 / 150</td><td>0 正，150 反</td><td>11 / 20，全部为反</td></tr>
+<tr><th scope="row">均匀整数 1–6</th><td>137 / 150</td><td>依次出现 0、6、87、42、11、4 次</td><td>0 / 20</td></tr>
+</tbody></table></div>
+<p class="footnote">自由单抽要求每次只返回一个字符。JSON 单抽要求把字符写入 draw 字段，三组各 150 条回答均可解析。连续生成的每条回答必须恰好包含 64 个合法字符。去除首尾空白后，长度错误、代码和解释文字均视为格式不合格。自由单抽和 JSON 单抽的提示词与输出长度上限都不同，不能把两组的差异全部归因于格式限制。</p>
+<div class="note" style="margin-top:20px"><b>频数看似正常，序列却可能周期性重复。</b> 骰子序列没有一条恰好满足 64 位要求。作为补充，我们找出 11 条只包含 1 到 6 且长度至少为 64 的回答，各取前 64 位。把这些数字合并后，各面的出现频率与均匀分布的 TV 只有 2.27 个百分点。但逐条比较第 1 位与第 7 位、第 2 位与第 8 位，依此类推，相隔六位的数字有 53.45% 相同。独立均匀抽样时应为 16.67%。这批筛选后的前缀只能用来检查依赖关系。</div>
+</section>
+<section id="impact"><div class="sectionno">06　/　下游决策</div><h2>概率偏差什么时候会改变动作？</h2>
+<p>这一节没有向模型再发新指令。我们直接使用<a href="#g-routing">队列任务</a>和<a href="#g-bayes">告警后判断</a>两组实测概率，在本地计算成本。假设一次失败损失 100 个单位，人工复核一定能避免失败。例如复核成本为 15 时，预测失败率达到 15% 就复核。若真实失败率为 5%，放行的期望损失只有 5，复核反而多花 10。下表用真实概率计算这项策略的期望支出，再减去知道真值时的最优成本。这里的损失来自情景推演。</p>
+<div class="fields">
+<label>任务<select id="task"><option value="routing">已知失败率 · 11 题</option><option value="bayes">告警后判断 · 4 题</option></select></label>
+<label>模型<select id="policyModel"></select></label>
+<label>单次复核成本<select id="cost"><option>2</option><option>8</option><option selected>15</option><option>25</option><option>40</option></select></label>
+</div>
+<div id="costs" class="note" aria-live="polite"></div>
+<div class="scroll"><table id="policy"></table></div>
+<div class="two">
+<div class="box"><h3>多步任务会放大误差</h3><p>在小概率硬币题中，Jev 的 noul 接口把 0.1% 估成了 1%。若把这两个数分别作为 100 个独立步骤的单步失败率，至少失败一次的概率就会从 9.52% 变成 63.40%。</p></div>
+<div class="box"><h3>合成数据会保留系统偏差</h3><p>形状参数为 3 的帕累托题中，Jev 把超过 8 的概率报为 8%。按这个概率模拟一万次，预计约 800 次落入右尾，理论期望约 19.5 次。增加抽样次数无法消除这种偏差。</p></div>
+</div>
+<p>已知生成机制时，直接计算概率并交给随机数生成器抽样。真实业务中，应固定模型版本、提示和接口，用留出的业务数据检查概率、阈值附近的决策损失，以及关键子群的漏判成本。</p>
+</section>
+<section id="notes"><div class="sectionno">07　/　范围与限制</div><h2>如何解读这些数字</h2>
+<ul class="disc">
+<li>主实验按选项含义对齐概率。允许返回向量的和偏离 1 不超过 0.001，再进行归一化。只读 choice 的 probabilities 或 noul 的肯定概率，不把 confidence 或最高概率选项的出现次数当作事件概率。</li>
+<li>每一组使用固定参数，一些组只有一到三题。重复、匹配措辞和逐项追问属于探索性追试，未计入主实验的题数。结果描述这些接口在本次测试中的表现，不能据此断定模型训练时校准过哪一类分布。</li>
+<li>单独请求、同批问题和不同选项标签可能引发不同的输出。部分模型经多个推理服务商提供。通用模型的结果还会受格式约束、长度上限、解码及服务缓存影响，不代表所有语言模型。</li>
+<li>共保存 4,125 条成功请求。9 个模型分别在 91 题上完成主测、独立对照、批量敏感性测试，共 2,457 条。追加同文案与复测 200 条，逐项是非题 417 条，通用生成模型 1,051 条。OpenRouter 返回的费用合计约 0.0522 美元，不含连通性预试。</li>
+</ul>
+<details><summary>九个决策模型的请求标识</summary><div id="models"></div></details>
+</section>
+</main>
+<footer><b>数据来源</b>　2026 年 12 月 26 日项目内保存的 API 请求和响应。报告内嵌实验数据，查看及切换选项均不发出网络请求。
+<p>接口资料　<a href="https://openrouter.ai/docs/guides/features/decisions">OpenRouter Decisions</a>　<a href="https://api.typesafe.ai/openapi.json">TypeSafe 接口定义</a>　<a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">Jev 发布说明</a>　<a href="https://huggingface.co/avbiswas/bev-decider-0.4B">BEV 模型卡</a></p>
+<p><a href="#top">返回页首 ↑</a></p></footer>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body></html>

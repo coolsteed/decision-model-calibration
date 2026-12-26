@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can decision models recover probability distributions? | 91 API test cases</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header id="top">
+<div class="mast flex"><div class="kicker">EXPERIMENT LOG　/　26 DEC 2026</div><div class="tools"><a lang="zh-CN" hreflang="zh-CN" href="calibration-report.html">简体中文</a><button type="button" onclick="window.print()">Print or save PDF</button></div></div>
+<div class="hero">
+<div>
+<div class="kicker">9 DECISION MODELS · 91 CASES · 4,125 REQUESTS</div>
+<h1>Can decision models recover probability distributions?</h1>
+<p class="lead">We told Jev 1.16 that a coin had a <b>1%</b> chance of heads. It correctly favored tails, but assigned <b>26%</b> to heads when asked to score both outcomes. Asked a yes/no question about heads, it returned <b>3%</b>.</p>
+<p class="snippet"><strong>Ranking the outcomes correctly can hide a large probability error.</strong><br>Jev picked the more likely side in all ten unequal-odds cases. Five more calls on the 1% case still put heads between 23% and 27%.</p>
+</div>
+<figure>
+<h4>Coins with stated odds · Jev 1.16</h4>
+<div class="legend"><span class="ideal">True probability</span><span class="red">choice</span><span class="teal">noul (yes/no)</span></div>
+<svg id="curve" viewBox="0 0 446 300" role="img" aria-label="Jev choice forecasts shrink toward the middle at both extremes. Yes/no forecasts track the stated probabilities more closely."></svg>
+<figcaption>The horizontal axis shows the stated chance of heads. The vertical axis shows the forecast. Each line connects 11 cases. Points above the dashed line overestimate the probability.</figcaption>
+</figure>
+</div>
+</header>
+<nav><div class="nav"><a href="#design">Design</a><a href="#methods">Methods<span> &amp; prompts</span></a><a href="#compare">Models</a><a href="#inspect">Inspect<span> a case</span></a><a href="#sampling">Sampling</a><a href="#impact">Decisions</a></div></nav>
+<main>
+<noscript>Enable JavaScript for charts and interactive comparisons. The methods and example prompts below are readable without it.</noscript>
+<section id="design"><div class="sectionno">01 / STUDY DESIGN</div><h2>Three questions about probability</h2>
+<p>We queried eight decision models through OpenRouter and ran BEV locally on CPU in FP32. Each request described a specific scenario. We read the probabilities returned by the API. In a separate experiment, we asked Gemini 2.5 Flash Lite to report probabilities and to generate samples.</p>
+<div class="three">
+<div><h4>Confidence calibration</h4><p>When the model assigns about 80% to its top choice, how often should that choice be correct? We know the true probability of each outcome, so we can calculate the expected hit rate directly.</p></div>
+<div><h4>Distribution recovery</h4><p>Our main test compares the entire forecast with the true probabilities for each case. Predicting 50% for two events with true probabilities of 10% and 90% gets the overall average right while missing each event by 40 percentage points.</p></div>
+<div><h4>Sampling and independence</h4><p>We asked a text model for individual draws and sequences. In addition to frequencies, we checked repetition. Alternating heads and tails can produce exactly 50% heads while making the next toss perfectly predictable.</p></div>
+</div>
+<div class="note"><b>We measure error using total variation distance (TV).</b> Sum the absolute differences between predicted and true probabilities across outcomes, divide by two, then multiply by 100 to get percentage points (pp). For a binary event, 26% versus 1% gives 25 pp. Lower is better. Zero means the distributions match exactly.</div>
+<p class="footnote" style="margin-top:12px">The main average weights each of 85 random cases equally. There are 55 binary cases, 30 multiclass cases and six additional controls with observed outcomes. On the 85 choice cases, Jev had a mean TV of 11.36 pp and a top-label expected calibration error (ECE) of 8.74 pp. For ECE we grouped the top forecasts into ten equal-width bins, compared each bin’s mean forecast with the mean true probability of the selected outcome, and weighted absolute gaps by bin size. Opposing errors can cancel within a bin. Per-case TV retains those differences.</p>
+</section>
+<section id="methods"><div class="sectionno">02 / METHODS &amp; ORIGINAL PROMPTS</div><h2>What did we ask the models?</h2>
+<p>All 91 cases appear below in 18 groups of random scenarios and one group of controls. Each group opens on a worked example. The menu changes the original prompt while the explanation and group mean stay fixed.</p>
+<div class="note guide">
+<p><b>How to read the requests.</b> The <code>state</code> field describes the scenario. The <code>instructions</code> specify the task. The <code>criteria</code> map letters to outcomes. All nine decision models received exactly the same three fields for each main test case.</p>
+<p>The first sentence asks which outcome occurs. The next two ask the model to assign a probability to each option. We read <code>probabilities</code> from the response. If A means heads, the value for A is the forecast for heads. The selected label identifies the highest-ranked outcome.</p>
+</div>
+<p class="orig">Prompt text and option order come directly from saved requests. The surrounding formulas and worked examples are commentary. Only information shown in the request was sent to the API. These records do not reveal how providers processed the fields internally. <a href="#inspect">Inspect other prompt variants</a> · <a href="#sampling">See the text model prompts</a></p>
+<div id="index" class="tools index"></div>
+<p class="footnote guide">C(n,j) counts the ways to choose j items from n. For continuous distributions, cut points partition every possible value into intervals. For example, <code>−1 &lt; X &lt;= 0</code> excludes −1 and includes 0. The first and last intervals cover the tails.</p>
+<!--METHODS-->
+<p class="footnote">For continuous variables we test only the probability assigned to each interval. Even a perfect score says nothing about the shape of the distribution within an interval.</p>
+</section>
+<section id="compare"><div class="sectionno">03 / MODEL COMPARISON</div><h2>Which distributions were easier to recover?</h2>
+<p>Jev’s choice forecasts were closer to the truth for uniform integers and draws without replacement than for Pareto tails and rare events. Gemini Decision 2 had the lowest mean TV across all random choice cases. Luna had the lowest mean TV on binary yes/no questions.</p>
+<div class="flex" style="margin-top:20px"><label>Comparison<select id="mode"><option value="choice">choice · All random cases</option><option value="binary">choice · Binary</option><option value="noul">noul · Binary</option><option value="multi">choice · Multiclass</option><option value="given">choice · Multiclass with truth supplied</option></select></label><span class="sub">Mean TV (pp) · Darker cells indicate larger errors</span></div>
+<div class="scroll"><table id="matrix" aria-label="Mean probability error by model and experiment"></table></div>
+<p class="footnote">Select a group score to inspect a worked example for that model. Bold indicates the lowest unrounded error in each row. The color scale runs from 0 to 40 pp and saturates above 40. Small groups limit statistical comparisons. Bold does not imply significance.</p>
+</section>
+<section id="inspect"><div class="sectionno">04 / CASE INSPECTOR</div><h2>Compare a request with the response</h2>
+<p>Pick a group, case and model to see the available variants. Each main test sent one choice question. For binary cases we also asked about the first outcome in a separate noul request. For multiclass cases we supplied all the true probabilities to see how much error persisted when the model could skip the calculation.</p>
+<div class="fields">
+<label>Experiment<select id="group"></select></label>
+<label>Case and ID<select id="item"></select></label>
+<label>Decision model<select id="model"></select></label>
+</div>
+<div class="box">
+<div class="flex"><h3 id="caseTitle"></h3><a id="toMethod">Back to method ↑</a></div>
+<div class="prompt-tools">
+<label>Request variant<select id="trace"></select></label>
+<button type="button" id="copyRequest">Copy request JSON</button><span id="copyStatus" role="status"></span>
+</div>
+<p class="orig" id="purpose" style="margin-top:10px"></p>
+<div class="prompt-view" id="original"></div>
+<div id="traceResult" class="guide"></div><p id="provider" class="footnote trace"></p>
+<details><summary>Inspect the full JSON request and the returned answers field</summary>
+<div class="two"><div><b>Request body</b><pre id="request"></pre></div><div><b>Returned answers</b><pre id="response"></pre></div></div>
+</details>
+<h3 class="sectionhead">Probabilities for this case</h3>
+<p id="truthRule" class="sub"></p>
+<div class="scroll"><table id="detail" aria-label="True, predicted and control probabilities by outcome"></table></div>
+<p id="tv" aria-live="polite"></p>
+<p class="footnote" id="extra"></p>
+<details><summary>Compare order, labels and wording within a single request</summary><p class="sub">All questions share the same scenario. Reversing order changes the sequence of key-value pairs. Reversing labels keeps the keys in place and reverses the outcome descriptions. The reworded version asks for long-run frequencies. Results below follow the original outcome order.</p>
+<div class="scroll"><table id="batch"></table></div></details>
+</div>
+<div class="two">
+<div class="box"><h3>What if the instructions match?</h3><p>Over 55 binary cases, Jev’s mean error was 11.34 pp with the original choice instructions. Keeping choice but adopting the noul wording and replacing A and B with Yes and No brought it to 6.58 pp. Direct noul calls yielded 3.02 pp. Changing the instructions and labels together prevents us from isolating their individual effects.</p></div>
+<div class="box"><h3>Do separately estimated probabilities add up?</h3><p>We asked Jev, Gemini and Luna about each event separately. The probabilities for six mutually exclusive and exhaustive intervals should sum to 100%. Jev’s totals across 30 multiclass cases ranged from 99% to 139%. The <a href="#inspect" data-case="norm0_1">six standard normal intervals</a> totaled 123%. Dividing each estimate by its case total yielded a mean TV of 7.62 pp for Jev, versus 11.38 pp for a single choice call. Normalization fixes the sum but can leave individual probabilities inaccurate.</p></div>
+</div>
+</section>
+<section id="sampling"><div class="sectionno">05 / GENERATIVE MODEL</div><h2>Do samples match the reported probabilities?</h2>
+<p>We first asked Gemini 2.5 Flash Lite to report each outcome’s probability. Of 91 responses, 53 met the parsing rules. It correctly reported the probabilities for a fair coin, a 20% heads coin and a uniform integer from 1 to 6. We tested the samples it generated for those three cases.</p>
+<div class="box" id="chatbox">
+<h3>Original messages sent to the text model</h3>
+<p class="orig">Each request included one user message. We reproduce the entire <code>messages[0].content</code> field below. Identical inputs appear once with their call count. Separate fields set the generation parameters and JSON constraints.</p>
+<div class="fields"><label>Experiment<select id="chatGroup"></select></label><label>Case and ID<select id="chatCase"></select></label></div>
+<div class="tools"><span class="footnote">Cases with all three sampling tests</span><button data-chat="fair">Fair coin</button><button data-chat="coin20">20% heads</button><button data-chat="unif6">Uniform 1–6</button></div>
+<div id="chatPrompt"></div>
+</div>
+<h3 class="sectionhead">Three ways to request samples</h3>
+<div class="scroll"><table><thead><tr><th>Target</th><th>Valid plain-text draws</th><th>JSON draws · 150 calls</th><th>Valid 64-character sequences</th></tr></thead><tbody>
+<tr><th scope="row">Fair coin</th><td>39 / 150</td><td>120 heads, 30 tails</td><td>12 / 20, all heads</td></tr>
+<tr><th scope="row">20% heads</th><td>0 / 150</td><td>0 heads, 150 tails</td><td>11 / 20, all tails</td></tr>
+<tr><th scope="row">Uniform 1–6</th><td>137 / 150</td><td>Counts of 0, 6, 87, 42, 11, 4</td><td>0 / 20</td></tr>
+</tbody></table></div>
+<p class="footnote">Plain text required one character. JSON required the character in a draw field, and all 150 responses per case parsed. Sequences required exactly 64 valid characters. After trimming surrounding whitespace we rejected wrong lengths, code and explanations. Single-draw prompts and token limits differed between formats, so the results cannot isolate the effect of JSON constraints.</p>
+<div class="note" style="margin-top:20px"><b>Near-uniform frequencies can hide repetition.</b> No die sequence met the strict length requirement. As an exploratory check we kept the first 64 characters of 11 responses with at least 64 digits, all in the range 1–6. Their pooled frequencies were just 2.27 pp from uniform. Yet positions six steps apart within a sequence matched 53.45% of the time, compared with 16.67% for independent uniform draws. This subset can diagnose dependence but cannot establish a valid sampling rate.</div>
+</section>
+<section id="impact"><div class="sectionno">06 / DECISION COSTS</div><h2>When does a probability error change an action?</h2>
+<p>We applied a hypothetical policy to saved forecasts from the <a href="#g-routing">job queue</a> and <a href="#g-bayes">alert</a> cases. A failure costs 100 units and review prevents it. When review costs 15, we review jobs with predicted failure rates of at least 15%. If the true rate is 5%, proceeding costs only 5 in expectation, so review wastes 10. Excess cost is the expected cost of the forecast-based action minus the lowest expected cost given the true rate. This calculation required no additional model calls.</p>
+<div class="fields">
+<label>Scenario<select id="task"><option value="routing">Known failure rate · 11 cases</option><option value="bayes">After an alert · 4 cases</option></select></label>
+<label>Model<select id="policyModel"></select></label>
+<label>Cost per review<select id="cost"><option>2</option><option>8</option><option selected>15</option><option>25</option><option>40</option></select></label>
+</div>
+<div id="costs" class="note" aria-live="polite"></div>
+<div class="scroll"><table id="policy"></table></div>
+<div class="two">
+<div class="box"><h3>Errors compound across steps</h3><p>Jev’s noul estimate for a 0.1% event was 1%. If we use those two numbers as per-step failure rates over 100 independent steps, the chance of at least one failure changes from 9.52% to 63.40%.</p></div>
+<div class="box"><h3>Synthetic data can preserve bias</h3><p>With Pareto shape 3, Jev assigned 8% to values above 8. That implies about 800 tail observations per 10,000 draws. The true expectation is about 19.5. More samples would tighten the estimate around the wrong probability.</p></div>
+</div>
+<p>When the law is known, compute its probabilities and use a random number generator to sample. In deployed systems, hold the model version, prompt and interface fixed. Evaluate on held-out outcomes, with particular attention to losses near decision thresholds and missed cases in important subgroups.</p>
+</section>
+<section id="notes"><div class="sectionno">07 / SCOPE AND LIMITATIONS</div><h2>How to read the results</h2>
+<ul class="disc">
+<li>We align outcomes by meaning, allow up to 0.001 of rounding error in the probability sum and then normalize. We use choice probabilities or the probability of yes from noul. Neither the separate confidence field nor the frequency of winning labels measures the full outcome distribution.</li>
+<li>Groups use fixed parameters and some have just one to three examples. Repeat calls, matched wording and per-event questions are exploratory follow-ups. The primary average excludes them. These results describe the tested interfaces and cannot tell us which calibration methods were used in training.</li>
+<li>Batching, labels and serving providers can affect responses. The text-model results also depend on formatting, token limits, decoding and possible caching. One model cannot represent all generative systems.</li>
+<li>We saved 4,125 successful requests. Nine models ran three tests over 91 cases for 2,457 requests. The data also include 200 matched or repeated requests, 417 per-event requests and 1,051 text-model requests. Recorded OpenRouter charges totaled about US$0.0522, excluding connectivity probes.</li>
+</ul>
+<details><summary>Requested model identifiers</summary><div id="models"></div></details>
+</section>
+</main>
+<footer><b>Data source</b> · Saved API requests and responses from December 26, 2026. All report data are embedded. The controls work offline.
+<p>References　<a href="https://openrouter.ai/docs/guides/features/decisions">OpenRouter Decisions</a>　<a href="https://api.typesafe.ai/openapi.json">TypeSafe API schema</a>　<a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">Jev announcement</a>　<a href="https://huggingface.co/avbiswas/bev-decider-0.4B">BEV model card</a></p>
+<p><a href="#top">Back to top ↑</a></p></footer>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*SCRIPT*/</script>
+</body></html>
