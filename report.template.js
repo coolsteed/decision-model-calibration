@@ -1,6 +1,6 @@
 
 'use strict';
-const {names,models,groups,cases,raw,chat,labels}=JSON.parse(document.getElementById('data').textContent);
+const {names,models,groups,cases,raw,chat,labels,paired}=JSON.parse(document.getElementById('data').textContent);
 const $=id=>document.getElementById(id), keys=Object.keys, list=keys(cases), ms=keys(names);
 const sum=a=>a.reduce((s,v)=>s+v,0), mean=a=>sum(a)/a.length;
 const tv=(p,q)=>50*sum(p.map((v,i)=>Math.abs(v-q[i])));
@@ -209,3 +209,73 @@ $('item').onchange=$('model').onchange=show;
 $('trace').onchange=trace;
 for(const k of ['task','policyModel','cost'])$(k).onchange=policy;
 chart();matrix();selectCase('coin1','jev');policy();
+
+function pairedExperiment(){
+ const {rounds,summary,wording}=paired;
+ const modelRows=ms.filter(m=>m in rounds.paired).map(m=>summary.find(r=>r.model===m));
+ const columns=(id,titles,rows)=>{
+  $(id).innerHTML=head(titles.split('|'))+'<tbody>'+rows.map(([label,...data])=>
+   '<tr><th scope="row">'+esc(label)+'</th>'+cells(data)+'</tr>').join('')+'</tbody>';
+ };
+ const gap=v=>'<b class="'+(v>=.005?'teal':v<=-.005?'red':'')+'">'+(v>=.005?'+':'')+(Math.abs(v)<.005?'0.00':fmt(v))+'</b>';
+ const table=(id,headers,fields,signedFrom=Infinity)=>columns(id,headers,modelRows.map(r=>
+  [names[r.model],...fields.map((k,i)=>i>=signedFrom?gap(r[k]):fmt(r[k]))]));
+ const arms=['original','key','choice_direct','noul_direct','choice_frequency','noul_frequency','labels'];
+ const armNames=Object.fromEntries('{{crossArms}}'.split('|').map((title,i)=>[arms[i],title]));
+ const styles='{{crossStyles}}'.split('|');
+ const second={};
+ wording.forEach((r,i)=>{
+  for(const type of ['choice','noul'])second[r.style+'_'+type]=styles[i]+' · '+type;
+ });
+ second.direct_labels=armNames.labels;
+ second.direct_original_text=armNames.key;
+ table('cross-formats','{{crossFormats}}',arms.slice(2,6).map(a=>'mae_'+a).concat(['format_direct','format_frequency']),4);
+ table('cross-steps','{{crossSteps}}',['key_change','rewrite_original','format_direct','original_gap','format_yesno'],0);
+ table('cross-moves','{{crossMoves}}',['movement_format','movement_wording','movement_rewrite_choice','movement_rewrite_noul']);
+ columns('cross-wording','{{crossWording}}',wording.map((r,i)=>[styles[i],fmt(r.choice),fmt(r.noul),fmt(r.coin_choice)+'%',fmt(r.coin_noul)+'%']));
+ const coin=rounds.paired.jev.coin1;
+ for(const style of ['direct','frequency'])$('cross-'+style).textContent=coin['noul_'+style].request.questions.yes.instructions;
+ function predictions(cell){
+  const [id,q]=Object.entries(cell.request.questions)[0];
+  return cell.answers.map(ans=>q.type==='noul'?ans[id].noul:
+   ans[id].probabilities[keys(q.criteria)[0]]/sum(Object.values(ans[id].probabilities)));
+ }
+ const barArms=['original','key','choice_direct','noul_direct','labels'];
+ $('cross-bars').innerHTML=barArms.map(k=>{
+  const q=mean(predictions(coin[k]))*100;
+  return '<div class="cross-row"><span>'+armNames[k]+'</span><span class="cross-track"><i style="width:'+q/30*100+'%;background:var(--'+(k==='noul_direct'?'teal':'red')+')"></i></span><b>'+q.toFixed(1)+'%</b></div>';
+ }).join('')+'<div class="footnote">{{crossScale}}</div>';
+ const round=$('cross-round'),model=$('cross-model'),item=$('cross-case'),arm=$('cross-arm');
+ opt(item.id,Object.fromEntries(list.filter(n=>n in rounds.paired.jev).map(n=>[n,groups[cases[n].group][0]+' · '+n])));
+ item.value='coin1';
+ function render(){
+  const n=item.value, m=model.value, c=cases[n], data=rounds[round.value][m][n];
+  const route=modelRows.find(r=>r.model===m);
+  $('cross-truth').textContent=c.outcomes[0]+' · {{crossTruth}}'+pct(c.p[0])+' · '+route.version+' · '+route.provider;
+  const titles=round.value==='paired'?armNames:second;
+  columns('cross-results','{{crossResults}}',keys(titles).map(k=>{
+   const qs=predictions(data[k]);
+   return [titles[k],pct(mean(qs)),fmt(mean(qs.map(q=>Math.abs(q-c.p[0])))*100),qs.map(pct).join(' · ')];
+  }));
+  const selected=data[arm.value];
+  $('cross-prompt').innerHTML=promptFields(selected.request);
+  $('cross-json').textContent=JSON.stringify(selected,null,2);
+  $('cross-results').tBodies[0].rows[keys(titles).indexOf(arm.value)].className='cross-selected';
+ }
+ function setRound(){
+  const first=round.value==='paired';
+  opt(model.id,Object.fromEntries(modelRows.filter(r=>first||r.model==='jev').map(r=>[r.model,names[r.model]])));
+  model.disabled=!first;
+  opt(arm.id,first?armNames:second);
+  arm.value=first?'choice_direct':'direct_choice';
+  render();
+ }
+ round.onchange=setRound;
+ model.onchange=item.onchange=arm.onchange=render;
+ setRound();
+}
+pairedExperiment();
+document.querySelector('.mast a[hreflang]').addEventListener('click',event=>{
+ const anchor=location.hash.slice(1);
+ if(anchor && document.getElementById(anchor))event.currentTarget.hash=anchor;
+});

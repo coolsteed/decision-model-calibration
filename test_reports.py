@@ -19,7 +19,7 @@ def embedded_data(name):
 class PublishedReports(unittest.TestCase):
     def test_language_parity(self):
         zh, en = map(embedded_data, REPORTS)
-        for key in ("cases", "models", "raw", "chat"):
+        for key in ("cases", "models", "raw", "chat", "paired"):
             self.assertTrue(zh[key] == en[key], f"Translation changed {key}")
         for name, other in (REPORTS, REPORTS[::-1]):
             html = (ROOT / name).read_text(encoding="utf-8")
@@ -46,13 +46,34 @@ class PublishedReports(unittest.TestCase):
         self.assertEqual((archived - displayed).total(), 0, "Missing requests")
         self.assertEqual((displayed - archived).total(), 0, "Extra requests")
 
+    def test_paired_requests_and_answers(self):
+        rounds = embedded_data(REPORTS[1])["paired"]["rounds"]
+        for phase, path, count in [
+            ("paired", "requests.jsonl", 3528),
+            ("wording", "wording.jsonl", 756),
+        ]:
+            archived, included = Counter(), Counter()
+            with (ROOT / "followup" / path).open(encoding="utf-8") as records:
+                for line in records:
+                    r = json.loads(line)
+                    pair = [r["request"], r["response"]["answers"]]
+                    archived[json.dumps(pair)] += 1
+            for cases in rounds[phase].values():
+                for cells in cases.values():
+                    for item in cells.values():
+                        for answers in item["answers"]:
+                            included[json.dumps([item["request"], answers])] += 1
+            self.assertEqual(archived.total(), count)
+            self.assertTrue(archived == included, phase)
+
     def test_document_links(self):
-        for path in ROOT.glob("*.md"):
+        for path in [*ROOT.glob("*.md"), ROOT / "followup/README.md"]:
             content = path.read_text(encoding="utf-8")
             for link in re.findall(r'(?:\]\(|src=")([^)"]+)', content):
                 if not link.startswith(("https://", "http://", "#")):
                     self.assertTrue(
-                        (ROOT / link.split("#")[0]).exists(), f"{path.name} → {link}"
+                        (path.parent / link.split("#")[0]).exists(),
+                        f"{path.name} → {link}",
                     )
 
 

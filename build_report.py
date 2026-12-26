@@ -9,6 +9,7 @@ from statistics import mean
 import report_en
 from analyze import CASES, D, load, read, tv
 from compare import GROUPS, NAMES
+from crossover_report import study
 from run import MODELS
 
 GRID = "1%、5%、10%、20%、35%、50%、65%、80%、90%、95%、99%"
@@ -324,7 +325,22 @@ def method_html(pred, raw, methods, labels, text, en):
     return "".join(rows)
 
 
-def build(lang, pred, raw, chat):
+def paired_study():
+    """Preserve each model-specific request and all answers, grouped by experimental cell."""
+    _, summaries, _, first, second, wording = study()
+    rounds = {}
+    for name, records in (("paired", first), ("wording", second)):
+        models = rounds[name] = {}
+        for r in sorted(records, key=lambda row: row["rep"]):
+            case = models.setdefault(r["model"], {}).setdefault(r["case"], {})
+            arm = r["arm"] if name == "paired" else r["style"] + "_" + r["kind"]
+            cell = case.setdefault(arm, {"request": r["request"], "answers": []})
+            assert cell["request"] == r["request"] and len(cell["answers"]) == r["rep"]
+            cell["answers"].append(r["response"]["answers"])
+    return {"rounds": rounds, "summary": summaries, "wording": wording}
+
+
+def build(lang, pred, raw, chat, paired):
     en = lang == "en"
     methods = (
         {g: (*report_en.METHODS[g], v[-1]) for g, v in METHODS.items()}
@@ -345,6 +361,7 @@ def build(lang, pred, raw, chat):
         "cases": CASES,
         "raw": raw,
         "chat": chat,
+        "paired": paired,
     }
     strings = json.loads(Path("report.strings.json").read_text(encoding="utf-8"))
     text = {key: row[lang] for key, row in strings.items()}
@@ -391,8 +408,9 @@ def main():
     pred, raw = collect_data()
     assert set(METHODS) == set(GROUPS) == set(report_en.METHODS)
     chat = chat_prompts()
+    paired = paired_study()
     for lang in ("zh", "en"):
-        build(lang, pred, raw, chat)
+        build(lang, pred, raw, chat, paired)
 
 
 if __name__ == "__main__":

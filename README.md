@@ -4,7 +4,7 @@
 
 When a prompt says a coin has a **1% chance of heads**, what probability does a decision model return? Jev 1.16 gave **26%** when asked to score both sides and **3%** when asked a yes/no question about heads. It still picked the more likely side in every unequal-odds coin case.
 
-This repository tests whether decision models recover known probability distributions, how the question format affects their estimates, and when errors change a downstream decision. It includes **9 decision models, 91 cases and 4,125 saved API requests** from December 26, 2026. The archive includes a separate sampling experiment with Gemini 2.5 Flash Lite. Of the 4,125 requests, 3,852 ran through OpenRouter and 273 through a local BEV server.
+This repository tests whether decision models recover known probability distributions, how the question format affects their estimates, and when errors change a downstream decision. The archive covers **9 decision models, 91 cases and 8,409 requests** from December 26, 2026. We keep the 4,125 original calls separate from 4,284 new calls testing wording and format. The archive includes a separate sampling experiment with Gemini 2.5 Flash Lite. Of the 4,125 original requests, 3,852 ran through OpenRouter and 273 through a local BEV server.
 
 **[English interactive report](https://www.bolunzhang.com/decision-model-calibration/calibration-report.en.html)** · [中文交互报告](https://www.bolunzhang.com/decision-model-calibration/calibration-report.html) · [Reproduce the study](REPRODUCE.en.md) · [Per-case data](results/scores.csv)
 
@@ -45,6 +45,14 @@ With only two possible outcomes, the probability of heads determines the whole d
 </details>
 
 [Read both original prompts and answers](https://www.bolunzhang.com/decision-model-calibration/calibration-report.en.html#choice-noul)
+
+### Do wording and response format both matter?
+
+[Explore the controlled experiment](https://www.bolunzhang.com/decision-model-calibration/calibration-report.en.html#crossover) · [Eight-model results](followup/summary.csv) · [Requests](followup/requests.jsonl) · [Jev follow-up](followup/wording.jsonl)
+
+In five repeats per condition on the 1% coin, Jev averaged 25.8% on the original choice request. Renaming the question key gave 27.4%. Asking directly about heads while keeping choice and A/B labels gave 7.8%. Sending the identical instructions to noul gave 2.6%. Using Yes/No labels with choice gave 2.2%.
+
+Across 55 binary cases, all eight OpenRouter models had lower mean error on noul with the direct wording. The advantage reversed for Kev and Clef when we asked about long-run frequencies. The results show sensitivity to both wording and format. The API alone cannot establish how providers calibrated their models. The tables below retain the original study's scores.
 
 ## What we measured
 
@@ -88,6 +96,7 @@ python3 analyze.py
 python3 match.py
 python3 marginal.py
 python3 compare.py
+python3 crossover_report.py
 python3 build_report.py
 ```
 

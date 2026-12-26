@@ -10,10 +10,15 @@ python3 analyze.py
 python3 match.py
 python3 marginal.py
 python3 compare.py
+python3 crossover_report.py
 python3 build_report.py
 ```
 
 [中文报告](calibration-report.html)和[英文报告](calibration-report.en.html)由 build_report.py 读取两份模板、共享样式和界面脚本生成，展示本次固定实验。若使用新的模型或数据，需同步更新模板中对本轮结果的文字解读。
+
+## 措辞与接口对照实验
+
+[首轮](crossover.py)包含 [3,528 次请求](followup/requests.jsonl)，[Jev 追试](wording_check.py)包含 [756 次请求](followup/wording.jsonl)。[独立报告脚本](crossover_report.py)重算这两批的 CSV 并生成中文专题页。中英文主报告直接读取存档，原实验的 4,125 次请求单独统计。详见[对照条件和统计方法](followup/README.md)。
 
 ## 数据布局
 

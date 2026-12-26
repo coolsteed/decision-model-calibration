@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一句话，换个接口，概率会变吗？｜决策模型对照实验</title>
+<style>
+*{box-sizing:border-box}body{background:#faf9f5;color:#162e39;font:16px/1.7 system-ui,sans-serif;margin:0}
+main{max-width:1090px;margin:auto;padding:44px 24px}h1,h2,h3{line-height:1.35}h1{font-size:clamp(28px,4vw,42px);margin:12px 0 16px}h2{font-size:24px;margin-top:0}
+section{margin-top:32px;border-top:1px solid #adc2bf;padding-top:26px}
+header b,small,.pos{color:#006f65}.neg{color:#ae421e}small{letter-spacing:.08em;font-weight:700}
+p{margin:10px 0}.muted,footer{font-size:14px;color:#516771}
+.scroll{overflow:auto;background:white;border:1px solid #dde4e0;border-radius:9px;margin:15px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+th,td{padding:10px 13px;text-align:right;border-bottom:1px solid #e3eae6}
+th{background:#eaf2ef}tr:last-child td{border:0}tr>*:first-child{text-align:left;position:sticky;left:0;background:#fff}
+tr>*:first-child{font-weight:600}td.pos,td.neg{font-weight:650}
+label{font-weight:600;display:flex;align-items:center;gap:8px;min-width:0}
+select{font:inherit;border-radius:6px;border:1px solid #bbceca;background:white;padding:6px;min-width:0;max-width:100%;color:inherit}
+.controls{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0}
+.hint{background:#e7f3ef;padding:14px 18px;border-radius:7px;margin:14px 0}
+pre{background:#172f38;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border-radius:8px;font:14px/1.6 monospace}
+code{font-size:.95em}footer{margin:32px 0 10px}.bar{display:inline-block;height:8px;background:currentColor;opacity:.65;vertical-align:middle;margin:0 5px;border-radius:2px}
+@media(max-width:640px){main{padding:24px 14px}td,th{padding:8px}table{font-size:13px}.bar{display:none}}
+</style></head>
+<body><main>
+<header><small>决策模型校准　/　配对实验　·　2026.12.26</small>
+<h1>同一句话，换个接口，概率会变吗？</h1>
+<p>给定一枚正面概率为 1% 的硬币，Jev 1.16 曾在 <code>choice</code> 中给出 26%，在 <code>noul</code> 中给出 3%。那两次请求同时改变了问法、问题字段名和输出格式。本轮重新发出全部请求，逐项控制这三个变量。</p>
+<p class="hint"><b>本轮发现</b>　两者都有影响。Jev 在 1% 硬币上用原始 choice 平均报 25.8%，仅改问题名后为 27.4%。保持 choice，改成与 noul 逐字相同的直接问法，降至 7.8%。再切换到 noul，降至 2.6%。换成 Yes/No 标签的 choice 则为 2.2%。每种条件各请求五次。</p>
+<p class="muted">OpenRouter · 8 个模型 · 每个模型 55 道二元题 · 主实验 3,528 次请求 · Jev 追加 756 次 · 合计 4,284 次</p></header>
+<section><h2>01　同一段提示词，哪种接口更准？</h2>
+<p>我们在同一道题上分别用「直接问事件」和「询问长期频率」两种措辞。每种措辞都原样发送给两个接口，问题名统一为 <code>yes</code>。<code>choice</code> 返回两个选项的概率，取 A 的概率。<code>noul</code> 直接返回目标事件成立的概率。两者都以同一事件的理论概率为准。</p>
+<p>表中前四列是平均绝对误差，越小越好。后两列是同一措辞下的误差差值，即 choice 减去 noul，单位均为百分点。<b class="pos">正数表示 noul 更准</b>，<b class="neg">负数表示 choice 更准</b>。</p>
+<div class="scroll"><table id="formats"></table></div>
+<p>直接问法下，8 个模型的 noul 平均误差都较低，但差距从 Gemini 的 0.46 到 Luna 的 40.99 个百分点不等。改问长期频率后，Kev 和 Clef 的优势方向反转。对 Jev 而言，55 题里有 47 题 noul 更准、7 题 choice 更准、1 题相同。</p>
+<p class="muted">二元题的绝对概率误差等于总变差距离。比较的是概率分布恢复能力。这里没有测量训练时用了哪种校准算法。</p></section>
+<section><h2>02　原始差距在哪一步发生？</h2>
+<p>从原始 choice 走到原始 noul，每一步只改一项。第一步把问题字段名从 base 改为 yes，第二步保留 A/B 选项并把措辞改为直接问第一项，第三步保留相同措辞，切换到 noul 并移除选项。下表展示每一步误差减少了多少个百分点，负值表示误差增加。</p>
+<div class="scroll"><table id="steps"></table></div>
+<p>在 55 题的平均误差上，Jev 的原始差距为 8.20 个百分点。改问题名使误差增加 0.21，改措辞使误差减少 3.09，最后换接口再减少 5.33。换成 Yes/No 标签后，choice 仍比 noul 多 3.83 个百分点的误差。单看 1% 硬币，标签几乎消除了差距，但这不适用于整套题。</p>
+<p class="muted">前三步之和等于本轮重测的原始误差差距，显示值有四舍五入。最后一列是另一项独立对照，直接问法下把 choice 的 A/B 标签改为 Yes/No 后再与 noul 比较。差距的分解取决于修改顺序，不代表固定的因果贡献比例。</p>
+</section>
+<section id="inspect"><h2>03　查看任一题的提示词与实测值</h2>
+<div class="controls"><label>模型<select id="model"></select></label><label>题目<select id="item"></select></label></div>
+<p id="provider" class="muted"></p><p id="truth" class="hint"></p>
+<div class="scroll"><table id="detail"></table></div>
+<p class="muted">表中概率为各次预测的均值。误差先逐次取绝对值，再求平均。硬币题 coin1 和 fair 各做五次，其余题目每种条件调用一次。</p>
+<label>查看原文<select id="arm"></select></label><pre id="prompt" lang="en"></pre>
+<p class="muted">这里展示两种接口实际收到的 state 和 questions 字段。每一条请求只有一个问题。完整请求、返回对象和时间戳保存在同目录的 requests.jsonl。</p></section>
+<section><h2>04　改写提示词和切换接口，哪种变化更大？</h2>
+<p>即使两次预测离真值一样远，预测本身也可能差别很大。下表计算两次预测概率之差的绝对值，再对题目取平均，单位为百分点。接口变化对两种措辞等权，措辞变化对两种接口等权。后两列保留各接口的改写结果。</p>
+<div class="scroll"><table id="moves"></table></div>
+</section>
+<section><h2>05　为什么改问长期频率后误差变大？</h2>
+<p>第一轮的频率问法同时列出了两个结果，并要求估计多次重复时的比例。为分开检验两个改动，我们对 Jev 重新跑了全部 55 题，分别保留或删去列举结果的句子，并加入只改变句式的对照。另复测原始分配指令与 Yes/No 标签，共 12 种条件。以下均为第二轮数据。</p>
+<div class="scroll"><table id="wording"></table></div>
+<p class="muted">前两列为 55 题平均绝对误差（百分点），最后两列为 1% 硬币的五次平均预测概率。两种接口逐字共用每行的指令。</p>
+<div class="hint">只把 “Is the outcome” 换成 “Will the outcome be”，Jev 的 choice 平均误差只变了约 0.03 个百分点。把直接问法改为长期频率，即使不列出两个结果，choice 的误差也上升约 30.81 个百分点，noul 上升约 8.85 个百分点。这一轮的主要变化跟随频率问法，仅列出两个结果的影响小得多。这是对特定英文措辞的追加测试。</div>
+<details><summary>查看第二轮 1% 硬币的五条指令原文</summary><div id="checkText"></div></details>
+<h3>实验边界</h3>
+<p>题目包括抛硬币、抽球、任务失败、独立序列、马尔可夫链和贝叶斯更新。沿用原有 55 个题号，题目等权。请求以固定随机种子打乱顺序，并发执行。同一模型的返回版本及服务商经过逐条核对。模型之间不共享参数，也不合并为一个平均排名。</p>
+<p>每题组的贡献并不相同。逐一移除一个题组，再对两种措辞下的接口差值取平均，Jev 的结果在 13.35 至 15.24 个百分点之间。这个范围是对题组构成的敏感性检查，不能当作统计置信区间。</p><p>原版 choice 要求给所有选项分配概率，没有指定哪一项是“是”。直接将这句话交给 noul 会产生歧义。因此交叉实验使用两种都明确目标事件的问法。choice 必须附带选项，noul 无此字段。这里的接口差异包括选项表示、服务端处理和模型响应，无法单独识别内部校准过程。固定题集中的相似题目存在关联，不能当作独立随机抽取的应用场景。</p>
+</section>
+<footer id="cost"></footer></main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=x=>x.toFixed(2),pct=x=>fmt(x)+'%';
+const models={jev:'Jev 1.16',gemini:'Gemini Decision 2',luna:'GPT-6 Luna',kev:'Kev 4B',ms:'Microsoft 1.1',clef:'Clef Flash',nemotron:'Nemotron 3.5',liquid:'Liquid D1.3'};
+const arms={original:'原始 choice',key:'仅改问题名',choice_direct:'直接问 · choice',noul_direct:'直接问 · noul',choice_frequency:'频率 · choice',noul_frequency:'频率 · noul',labels:'直接问 · choice Yes/No'};
+function table(id,heads,rows){
+ $(id).innerHTML='<thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(s=>{
+ if(typeof s==='number')return '<td class="'+(s<-.005?'neg':s>.005?'pos':'')+'">'+(s>.005?'+':'')+fmt(s)+'</td>';
+ return '<td>'+s+'</td>'
+ }).join('')+'</tr>').join('')+'</tbody>';
+}
+function options(id,entries){for(const [k,v] of Object.entries(entries))$(id).add(new Option(v,k))}
+const S=Object.keys(models).map(m=>D.summary.find(r=>r.model===m));
+table('formats',['模型','直接 choice','直接 noul','频率 choice','频率 noul','直接差值','频率差值'],S.map(r=>[models[r.model],...D.arms.slice(2,6).map(a=>fmt(r['mae_'+a])),r.format_direct,r.format_frequency]));
+table('steps',['模型','① 改问题名','② 改措辞','③ 换接口','原始差距','Yes/No 与 noul'],S.map(r=>[models[r.model],r.key_change,r.rewrite_original,r.format_direct,r.original_gap,r.format_yesno]));
+table('moves',['模型','换接口','换措辞','choice 改写','noul 改写'],S.map(r=>[models[r.model],...['format','wording','rewrite_choice','rewrite_noul'].map(k=>fmt(r['movement_'+k]))]));
+options('model',models);
+options('item',Object.fromEntries(Object.entries(D.cases).map(([n,c])=>[n,D.groups[c.group]+' · '+n])));
+options('arm',arms);
+$('item').value='coin1';$('arm').value='choice_direct';
+const wordLabels=['直接问','只改句式','列出结果 ＋ 直接问','只问长期频率','列出结果 ＋ 问频率'];
+table('wording',['问法','choice 误差','noul 误差','硬币 choice','硬币 noul'],D.wording.map((r,i)=>[wordLabels[i],fmt(r.choice),fmt(r.noul),pct(r.coin_choice),pct(r.coin_noul)]));
+D.wording.forEach((r,i)=>{let tag=document.createElement('p'),body=document.createElement('pre');tag.textContent=wordLabels[i];body.textContent=r.prompt;$('checkText').append(tag,body)});
+function render(){
+ const n=$('item').value,m=$('model').value,a=$('arm').value,c=D.cases[n],s=S.find(r=>r.model===m),r=D.rows.find(r=>r.model===m&&r.case===n);
+ $('provider').textContent=s.version+' · '+s.provider;
+ $('truth').textContent='目标事件　'+c.outcomes[0]+'　/　理论概率 '+pct(r.truth_pct);
+ table('detail',['实验条件','预测概率','绝对误差（百分点）','逐次预测（%）'],D.arms.map(k=>[arms[k],'<span class="bar '+(k.startsWith('noul')?'pos':'neg')+'" style="width:'+r['q_'+k]+'px"></span>'+pct(r['q_'+k]),fmt(r['mae_'+k]),D.samples[[m,n,k].join('/')].map(fmt).join(' · ')]));
+ const {state,questions}=D.requests[n+'/'+a];
+ $('prompt').textContent=JSON.stringify({state,questions},null,2);
+}
+for(const id of ['model','item','arm'])$(id).onchange=render;
+render();
+$('cost').textContent='OpenRouter 返回的实验费用合计 $'+D.cost.toFixed(6)+'，不含连通性预试。本页数据全部内嵌，可离线查看。';
+</script></body></html>

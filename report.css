@@ -199,3 +199,28 @@ html[lang=en] #matrix th:first-child{max-width:180px;white-space:normal}
  .mast .tools{gap:8px}
 }
 @media print{.mast a{display:none}}
+
+#crossover p{margin-block:12px}
+#crossover .sectionhead{margin-bottom:12px}
+#crossover .box h4{margin-bottom:8px}
+#crossover .box .verbatim{font-size:15px}
+#crossover .scroll{font-variant-numeric:tabular-nums}
+#cross-bars,#cross-inspect{margin:20px 0}
+#cross-bars{font-size:14px;font-variant-numeric:tabular-nums}
+.cross-row{display:grid;grid-template-columns:minmax(175px,1fr) 3fr 52px;align-items:center;gap:12px;padding:5px 0}
+.cross-row b{text-align:right}
+.cross-track{background:#f1f3f1;height:13px;position:relative}
+.cross-track:after{position:absolute;content:'';top:-3px;bottom:-3px;left:3.3333%;border-left:2px dashed var(--ink)}
+.cross-track i{display:block;height:100%;print-color-adjust:exact}
+#cross-bars .footnote{margin-top:10px}
+#cross-truth{overflow-wrap:anywhere}
+#cross-results .cross-selected>*{background:var(--tealfade)}
+#cross-prompt{background:var(--paper)}
+@media(max-width:680px){
+ #cross-inspect .fields{grid-template-columns:1fr}
+ #crossover th:first-child{max-width:115px;white-space:normal}
+ .cross-row{grid-template-columns:minmax(0,1fr) 50px;gap:3px 10px}
+ .cross-track{grid-row:2;grid-column:1/-1}
+ .cross-row b{grid-column:2;grid-row:1}
+ section,article,#choice-noul{scroll-margin-top:110px}
+}

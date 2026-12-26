@@ -10,7 +10,7 @@
 <div class="mast flex"><div class="kicker">实验记录　/　2026.12.26</div><div class="tools"><a lang="en" hreflang="en" href="calibration-report.en.html">English</a><button type="button" onclick="window.print()">打印或保存 PDF</button></div></div>
 <div class="hero">
 <div>
-<div class="kicker">9 个决策模型　·　91 个场景　·　4,125 次请求</div>
+<div class="kicker">9 个决策模型　·　91 个场景　·　8,409 次请求</div>
 <h1>决策模型能还原<br>概率分布吗？</h1>
 <p class="lead">我们告诉模型，下一次抛硬币出现正面的概率只有 <b>1%</b>。Jev 1.16 判断反面更可能出现，但要求它同时估计两面的概率时，它给正面分配了 <b>26%</b> 的概率。换成是非题后，答案变成 <b>3%</b>。 <a href="#choice-noul">对照两次请求的原文与结果</a></p>
 <p class="snippet"><strong>选对结果与估准概率是两项能力。</strong><br>11 道明示概率的硬币题中，有 10 道题的正反面概率不同。Jev 在这 10 道题中都选对了概率较大的一面。对 1% 这道题再测五次，正面估计仍在 23% 到 27% 之间。</p>
@@ -23,7 +23,7 @@
 </figure>
 </div>
 </header>
-<nav><div class="nav"><a href="#design">设计<span>与指标</span></a><a href="#methods">实验<span>方法与原文</span></a><a href="#compare">模型<span>对比</span></a><a href="#inspect">提示词<span>核查</span></a><a href="#sampling">抽样<span>提示词</span></a><a href="#impact">决策<span>影响</span></a></div></nav>
+<nav><div class="nav"><a href="#design">设计<span>与指标</span></a><a href="#crossover">措辞对照</a><a href="#methods">实验<span>方法与原文</span></a><a href="#compare">模型<span>对比</span></a><a href="#inspect">提示词<span>核查</span></a><a href="#sampling">抽样<span>提示词</span></a><a href="#impact">决策<span>影响</span></a></div></nav>
 <main>
 <noscript>请允许此文件运行内嵌 JavaScript，以查看图表及逐题数据。下方实验方法可直接阅读。</noscript>
 <section id="design"><div class="sectionno">01　/　研究设计</div><h2>三种问题，三种检验</h2>
@@ -60,8 +60,49 @@
 <a href="#inspect" data-case="coin1" data-model="jev" data-trace="diag">核查 noul 请求与回答 →</a>
 </div>
 </div>
-<p>这枚硬币只有两种可能的结果，知道正面概率就能确定整个分布。因此，两种问法都可以用正面概率来评分。Jev 的两次估计相差 23 个百分点。实验同时改变了接口类型和提示词措辞，单凭这组对照无法判断差异由哪一项引起。</p>
+<p>这枚硬币只有两种可能的结果，知道正面概率就能确定整个分布。因此，两种问法都可以用正面概率来评分。Jev 的两次估计相差 23 个百分点。实验同时改变了接口类型和提示词措辞，我们又做了<a href="#crossover">控制变量实验</a>，逐一检验这些因素。</p>
 </div>
+</section>
+<section id="crossover">
+<div class="sectionno">01B　/　控制变量实验　·　4,284 次新请求</div>
+<h2>换了问法，还是换了接口？</h2>
+<p><b>两项改动都影响预测，影响大小取决于模型和问法。</b> 我们重新测试了上面的硬币题。Jev 1.16 每种条件各回答五次。下图是每次请求返回的正面概率的平均值，真实概率为 1%。</p>
+<div id="cross-bars" class="box"></div>
+<p>保持 A/B 选项和问题名不变，只改为直接问正面概率，预测从 27.4% 降到 7.8%。再换成 noul，降到 2.6%。如果保留 choice，只把 A/B 标签换成 Yes/No，预测为 2.2%。单看这枚硬币，换标签几乎消除了接口差距。放到全部 55 道题上，差距仍有 3.83 个百分点。</p>
+<div class="sectionhead"><h3>固定同一句话，比较两种接口</h3></div>
+<p>我们让 8 个 OpenRouter 模型重做原实验中的 55 道二元题，覆盖硬币、抽球、任务失败、序列预测和贝叶斯推断。每段指令分别交给 choice 和 noul，题面、问题名 <code>yes</code> 和目标事件完全一致。下方是硬币题的两段指令原文。</p>
+<div class="two">
+<div class="box"><h4>直接问目标事件</h4><div lang="en" class="verbatim" id="cross-direct"></div></div>
+<div class="box"><h4>询问长期频率</h4><div lang="en" class="verbatim" id="cross-frequency"></div></div>
+</div>
+<p>表中前四列是 55 题的平均绝对误差，越小越好。最后两列用 choice 误差减去同措辞下的 noul 误差，单位均为百分点。<b class="teal">正值表示 noul 更准</b>，<b class="red">负值表示 choice 更准</b>。</p>
+<div class="scroll"><table id="cross-formats"></table></div>
+<p>直接问时，8 个模型的 noul 平均误差都较低。差距从 Gemini 的 0.46 到 Luna 的 40.99 个百分点不等。改成长期频率问法后，Kev 和 Clef 的优势方向反转。直接问的 55 题中，Jev 有 47 题 noul 更准，7 题 choice 更准，1 题相同。</p>
+<details open><summary>逐步拆解原始差距</summary>
+<p>从原版 choice 出发，先把问题名从 <code>base</code> 改为 <code>yes</code>，再保留 A/B 改用直接问法，最后保持指令不变切到 noul。前三列是每一步减少的平均误差，负值表示误差增加。三步之和等于本轮重测的原始差距。最后一列单独比较 Yes/No 标签的 choice 与 noul。</p>
+<div class="scroll"><table id="cross-steps"></table></div>
+<p class="footnote">Jev 的平均误差先增加 0.21，再减少 3.09 和 5.33 个百分点。数值经四舍五入。这种拆解取决于修改顺序，不能解释为固定的因果贡献比例。</p>
+</details>
+<details><summary>预测概率本身变了多少？</summary>
+<p>同一道题的两次预测可能离真值一样远，却偏向相反方向。这里先对每题两种条件下的预测概率之差取绝对值，再对题目取平均。换接口时，两种措辞等权。改措辞时，两种接口等权。单位为百分点。</p>
+<div class="scroll"><table id="cross-moves"></table></div>
+</details>
+<div class="sectionhead"><h3>为什么问长期频率，误差反而变大？</h3></div>
+<p>频率问法还多写了一句，列举两个可能的结果。为分开检验这两个改动，我们对 Jev 追加 756 次请求，重测 55 题，比较五种措辞和两种接口，并复测原始指令和 Yes/No 标签。前两列是平均绝对误差，后两列是 1% 硬币的五次平均预测。</p>
+<div class="scroll"><table id="cross-wording"></table></div>
+<p>只把 “Is the outcome” 换成 “Will the outcome be”，choice 的平均误差仅变化约 0.03 个百分点。即使不列出两个结果，改问长期频率也让 choice 和 noul 的误差分别上升约 30.81 和 8.85 个百分点。这个发现仅针对这里测试的英文问法。</p>
+<div id="cross-inspect" class="box">
+<h3>核对两轮实验的请求与回答</h3>
+<div class="fields"><label>实验批次<select id="cross-round"><option value="paired">首轮 · 8 个模型</option><option value="wording">措辞追试 · Jev</option></select></label><label>模型<select id="cross-model"></select></label><label>题目<select id="cross-case"></select></label></div>
+<div id="cross-truth" class="rule"></div>
+<div class="scroll"><table id="cross-results"></table></div>
+<p class="footnote">预测列为多次请求的平均值。误差先逐次与真值比较并取绝对值，再求平均。选择下方条件可核查指令、选项和各次返回值。</p>
+<label>查看实验条件<select id="cross-arm"></select></label>
+<div id="cross-prompt" class="prompt-view"></div>
+<details><summary>完整请求与逐次回答字段</summary><pre id="cross-json"></pre></details>
+</div>
+<p class="footnote">首轮每题 7 种条件，共 3,528 次请求。追试每题 12 种条件，共 756 次。两轮都在 1% 硬币和公平硬币上各测五次，其余题目各测一次。请求打乱后并发发送，每次只问一道题。逐条核对返回的模型版本和服务商后，按题等权统计。去掉任意一个题组后，Jev 在两种措辞下等权平均的接口误差差距仍在 13.35 至 15.24 个百分点之间。</p>
+<div class="note"><b>能否据此断定模型内部针对两种接口分别做了校准？</b> 还不能。原版 choice 指令没有指明要判断哪一个事件，直接交给 noul 会产生歧义。我们使用了两种都明确目标事件的指令。即使指令相同，choice 仍需提供选项，而 noul 没有该字段。测试能观察到接口层面的差异，无法进一步区分选项表示、服务端处理、输出层和训练时校准的作用。</div>
 </section>
 <section id="methods"><div class="sectionno">02　/　实验方法与提示词原文</div><h2>每道题具体怎么问？</h2>
 <p>下方按 18 组随机实验和 1 组已知结果对照列出全部 91 道题。每组默认显示一道算例，切换题目可以查看该组其他题目的英文原文。中文示例和组平均值保持不变。</p>
@@ -109,7 +150,7 @@
 <div class="scroll"><table id="batch"></table></div></details>
 </div>
 <div class="two">
-<div class="box"><h3>使用相同指令后，差距还在吗？</h3><p>在 55 道二元题上，Jev 使用原始 choice 指令时，平均误差为 11.34 个百分点。保留 choice 接口，把指令改成与 noul 逐字相同，并将 A、B 改为 Yes、No 后，平均误差为 6.58 个百分点。直接使用 noul 时，平均误差为 3.02 个百分点。由于指令和标签一起改变，无法单独估计各自的影响。</p></div>
+<div class="box"><h3>使用相同指令后，差距还在吗？</h3><p>在 55 道二元题上，Jev 使用原始 choice 指令时，平均误差为 11.34 个百分点。保留 choice 接口，把指令改成与 noul 逐字相同，并将 A、B 改为 Yes、No 后，平均误差为 6.58 个百分点。直接使用 noul 时，平均误差为 3.02 个百分点。由于指令和标签一起改变，无法单独估计各自的影响。<a href="#crossover">新增对照实验</a>分别检验了这两项改动。</p></div>
 <div class="box"><h3>逐个问事件，概率相加等于 1 吗？</h3><p>我们向 Jev、Gemini 和 Luna 逐项发送是非题。例如，标准正态分布有六个互斥区间，逐项询问就要发出六次请求。理论上六项概率之和应是 100%。Jev 在 30 道多分类题上给出的总和介于 99% 和 139% 之间。<a href="#inspect" data-case="norm0_1">标准正态的六个区间</a>合计 123%。把每项预测除以该题的总和后，Jev 的平均 TV 为 7.62 个百分点，低于一次性询问所有选项时的 11.38 个百分点。这项处理能保证总和为 100%，但不能保证每一项准确。</p></div>
 </div>
 </section>
@@ -151,7 +192,8 @@
 <li>主实验按选项含义对齐概率。允许返回向量的和偏离 1 不超过 0.001，再进行归一化。只读 choice 的 probabilities 或 noul 的肯定概率，不把 confidence 或最高概率选项的出现次数当作事件概率。</li>
 <li>每一组使用固定参数，一些组只有一到三题。重复、匹配措辞和逐项追问属于探索性追试，未计入主实验的题数。结果描述这些接口在本次测试中的表现，不能据此断定模型训练时校准过哪一类分布。</li>
 <li>单独请求、同批问题和不同选项标签可能引发不同的输出。部分模型经多个推理服务商提供。通用模型的结果还会受格式约束、长度上限、解码及服务缓存影响，不代表所有语言模型。</li>
-<li>共保存 4,125 条成功请求。9 个模型分别在 91 题上完成主测、独立对照、批量敏感性测试，共 2,457 条。追加同文案与复测 200 条，逐项是非题 417 条，通用生成模型 1,051 条。OpenRouter 返回的费用合计约 0.0522 美元，不含连通性预试。</li>
+<li>原实验保存了 4,125 条成功请求。9 个模型分别在 91 题上完成主测、独立对照、批量敏感性测试，共 2,457 条。追加同文案与复测 200 条，逐项是非题 417 条，通用生成模型 1,051 条。OpenRouter 返回的费用合计约 0.0522 美元，不含连通性预试。</li>
+<li><a href="#crossover">控制变量实验</a>另有 8 个模型的 3,528 次请求和 Jev 的 756 次措辞追试，共 4,284 次，费用约 0.0311 美元。两批合计 8,409 次。各批结果分开统计，原实验各项平均值的权重保持不变。</li>
 </ul>
 <details><summary>九个决策模型的请求标识</summary><div id="models"></div></details>
 </section>

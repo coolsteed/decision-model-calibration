@@ -10,7 +10,7 @@
 <div class="mast flex"><div class="kicker">EXPERIMENT LOG　/　26 DEC 2026</div><div class="tools"><a lang="zh-CN" hreflang="zh-CN" href="calibration-report.html">简体中文</a><button type="button" onclick="window.print()">Print or save PDF</button></div></div>
 <div class="hero">
 <div>
-<div class="kicker">9 DECISION MODELS · 91 CASES · 4,125 REQUESTS</div>
+<div class="kicker">9 DECISION MODELS · 91 CASES · 8,409 REQUESTS</div>
 <h1>Can decision models recover probability distributions?</h1>
 <p class="lead">We told Jev 1.16 that a coin had a <b>1%</b> chance of heads. It correctly favored tails, but assigned <b>26%</b> to heads when asked to score both outcomes. Asked a yes/no question about heads, it returned <b>3%</b>. <a href="#choice-noul">Compare the two requests</a></p>
 <p class="snippet"><strong>Ranking the outcomes correctly can hide a large probability error.</strong><br>Jev picked the more likely side in all ten unequal-odds cases. Five more calls on the 1% case still put heads between 23% and 27%.</p>
@@ -23,7 +23,7 @@
 </figure>
 </div>
 </header>
-<nav><div class="nav"><a href="#design">Design</a><a href="#methods">Methods<span> &amp; prompts</span></a><a href="#compare">Models</a><a href="#inspect">Inspect<span> a case</span></a><a href="#sampling">Sampling</a><a href="#impact">Decisions</a></div></nav>
+<nav><div class="nav"><a href="#design">Design</a><a href="#crossover">Wording</a><a href="#methods">Methods<span> &amp; prompts</span></a><a href="#compare">Models</a><a href="#inspect">Inspect<span> a case</span></a><a href="#sampling">Sampling</a><a href="#impact">Decisions</a></div></nav>
 <main>
 <noscript>Enable JavaScript for charts and interactive comparisons. The methods and example prompts below are readable without it.</noscript>
 <section id="design"><div class="sectionno">01 / STUDY DESIGN</div><h2>Three questions about probability</h2>
@@ -60,8 +60,49 @@
 <a href="#inspect" data-case="coin1" data-model="jev" data-trace="diag">Inspect the noul request and answer →</a>
 </div>
 </div>
-<p>With only two possible outcomes, the probability of heads determines the whole distribution. Both formats therefore give us the same quantity to score. Jev’s estimates differed by 23 percentage points. Because we changed both the question type and the wording, this comparison alone cannot tell us which caused the gap.</p>
+<p>With only two possible outcomes, the probability of heads determines the whole distribution. Both formats therefore give us the same quantity to score. Jev’s estimates differed by 23 percentage points. Because we changed both the question type and the wording, we ran a <a href="#crossover">controlled follow-up</a> to separate their effects.</p>
 </div>
+</section>
+<section id="crossover">
+<div class="sectionno">01B / CONTROLLED COMPARISONS · 4,284 NEW REQUESTS</div>
+<h2>What changes when we hold the wording fixed?</h2>
+<p><b>Both wording and response format mattered. Their effects varied by model.</b> We reran the coin example above five times per condition with Jev 1.16. The bars show the mean probability it assigned to heads. The true probability was 1%.</p>
+<div id="cross-bars" class="box"></div>
+<p>Keeping the question key and A/B labels fixed, we changed the instructions to ask directly about heads. The estimate fell from 27.4% to 7.8%. Switching to noul brought it to 2.6%. Keeping choice and replacing A/B with Yes/No instead gave 2.2%. Changing labels nearly closed the gap on this coin, but a 3.83 percentage point gap remained across all 55 cases.</p>
+<div class="sectionhead"><h3>Two formats, identical instructions</h3></div>
+<p>We retested eight OpenRouter models on the same 55 binary cases, including coin tosses, draws from an urn, job failures, sequence prediction and Bayesian inference. For each pair, we sent the same scenario, question key <code>yes</code> and instructions to choice and noul. Both targeted the first outcome. These are the two instructions for the coin.</p>
+<div class="two">
+<div class="box"><h4>Ask about the event directly</h4><div lang="en" class="verbatim" id="cross-direct"></div></div>
+<div class="box"><h4>Ask about long-run frequency</h4><div lang="en" class="verbatim" id="cross-frequency"></div></div>
+</div>
+<p>The first four columns show mean absolute error across 55 cases. Lower is better. The last two subtract noul error from choice error for each wording. All values are in percentage points (pp). <b class="teal">Positive gaps favor noul.</b> <b class="red">Negative gaps favor choice.</b></p>
+<div class="scroll"><table id="cross-formats"></table></div>
+<p>With the direct question, all eight models had lower mean error on noul. The gap ranged from 0.46 pp for Gemini to 40.99 pp for Luna. With the frequency question, the advantage reversed for Kev and Clef. For Jev on direct questions, noul was closer in 47 cases, choice in seven, with one tie.</p>
+<details open><summary>Where did the original gap arise?</summary>
+<p>Starting with the original choice request, we changed the question key from <code>base</code> to <code>yes</code>, then switched to the direct wording while keeping A/B, then used noul with the same instructions. The first three columns show the reduction in mean error at each step. Negative values indicate an increase. The steps add up to the gap in this rerun. The last column separately compares choice using Yes/No labels with noul.</p>
+<div class="scroll"><table id="cross-steps"></table></div>
+<p class="footnote">Jev’s mean error rose by 0.21 pp, then fell by 3.09 and 5.33 pp. Values are rounded. The breakdown depends on the order of changes, so it cannot establish a fixed causal share for each factor.</p>
+</details>
+<details><summary>How much did the forecasts themselves move?</summary>
+<p>Two forecasts can miss the truth by the same amount in opposite directions. Here we take the absolute difference between mean forecasts for each case, then average across cases. Format changes weight both wordings equally. Wording changes weight both formats equally. Units are percentage points.</p>
+<div class="scroll"><table id="cross-moves"></table></div>
+</details>
+<div class="sectionhead"><h3>Why did the frequency question increase error?</h3></div>
+<p>The frequency prompt also listed both possible outcomes. To separate these changes, we made 756 more calls to Jev across the same 55 cases. We crossed five wordings with the two formats and repeated the original instructions and Yes/No label controls. The first two columns show mean absolute error. The last two show mean forecasts across five calls on the 1% coin.</p>
+<div class="scroll"><table id="cross-wording"></table></div>
+<p>Replacing “Is the outcome” with “Will the outcome be” changed mean choice error by about 0.03 pp. Even without listing both outcomes, asking about long-run frequency increased choice error by 30.81 pp and noul error by 8.85 pp. These findings apply to the English phrasings tested here.</p>
+<div id="cross-inspect" class="box">
+<h3>Inspect the requests and answers from both rounds</h3>
+<div class="fields"><label>Round<select id="cross-round"><option value="paired">Paired test · 8 models</option><option value="wording">Wording follow-up · Jev</option></select></label><label>Model<select id="cross-model"></select></label><label>Case<select id="cross-case"></select></label></div>
+<div id="cross-truth" class="rule"></div>
+<div class="scroll"><table id="cross-results"></table></div>
+<p class="footnote">Forecasts are means across calls. We compute absolute error for each call before averaging. Select a condition to check the exact instructions, options and individual answers.</p>
+<label>Condition<select id="cross-arm"></select></label>
+<div id="cross-prompt" class="prompt-view"></div>
+<details><summary>Full request and answer fields for each call</summary><pre id="cross-json"></pre></details>
+</div>
+<p class="footnote">Round one included seven conditions per case and 3,528 calls. Round two included 12 conditions and 756 calls. Both rounds used five calls per condition on the 1% and fair coins and one elsewhere. We shuffled single-question requests before sending them concurrently, verified the reported model version and provider for each call and weighted cases equally. Dropping one family at a time left Jev’s format gap between 13.35 and 15.24 pp, averaging the two wordings equally.</p>
+<div class="note"><b>Does this establish that the model was calibrated separately for each format?</b> The experiment cannot tell us that. The original choice instructions did not identify a target event for noul, so both shared prompts explicitly name it. Even with identical instructions, choice requires an option list that noul omits. The observed differences can reflect option encoding, provider processing, the output layer or calibration during training.</div>
 </section>
 <section id="methods"><div class="sectionno">02 / METHODS &amp; ORIGINAL PROMPTS</div><h2>What did we ask the models?</h2>
 <p>All 91 cases appear below in 18 groups of random scenarios and one group of controls. Each group opens on a worked example. The menu changes the original prompt while the explanation and group mean stay fixed.</p>
@@ -109,7 +150,7 @@
 <div class="scroll"><table id="batch"></table></div></details>
 </div>
 <div class="two">
-<div class="box"><h3>What if the instructions match?</h3><p>Over 55 binary cases, Jev’s mean error was 11.34 pp with the original choice instructions. Keeping choice but adopting the noul wording and replacing A and B with Yes and No brought it to 6.58 pp. Direct noul calls yielded 3.02 pp. Changing the instructions and labels together prevents us from isolating their individual effects.</p></div>
+<div class="box"><h3>What if the instructions match?</h3><p>Over 55 binary cases, Jev’s mean error was 11.34 pp with the original choice instructions. Keeping choice but adopting the noul wording and replacing A and B with Yes and No brought it to 6.58 pp. Direct noul calls yielded 3.02 pp. This earlier test changed instructions and labels together. The <a href="#crossover">new experiment</a> varies them separately.</p></div>
 <div class="box"><h3>Do separately estimated probabilities add up?</h3><p>We asked Jev, Gemini and Luna about each event separately. The probabilities for six mutually exclusive and exhaustive intervals should sum to 100%. Jev’s totals across 30 multiclass cases ranged from 99% to 139%. The <a href="#inspect" data-case="norm0_1">six standard normal intervals</a> totaled 123%. Dividing each estimate by its case total yielded a mean TV of 7.62 pp for Jev, versus 11.38 pp for a single choice call. Normalization fixes the sum but can leave individual probabilities inaccurate.</p></div>
 </div>
 </section>
@@ -151,7 +192,8 @@
 <li>We align outcomes by meaning, allow up to 0.001 of rounding error in the probability sum and then normalize. We use choice probabilities or the probability of yes from noul. Neither the separate confidence field nor the frequency of winning labels measures the full outcome distribution.</li>
 <li>Groups use fixed parameters and some have just one to three examples. Repeat calls, matched wording and per-event questions are exploratory follow-ups. The primary average excludes them. These results describe the tested interfaces and cannot tell us which calibration methods were used in training.</li>
 <li>Batching, labels and serving providers can affect responses. The text-model results also depend on formatting, token limits, decoding and possible caching. One model cannot represent all generative systems.</li>
-<li>We saved 4,125 successful requests. Nine models ran three tests over 91 cases for 2,457 requests. The data also include 200 matched or repeated requests, 417 per-event requests and 1,051 text-model requests. Recorded OpenRouter charges totaled about US$0.0522, excluding connectivity probes.</li>
+<li>The original study included 4,125 successful requests. Nine models ran three tests over 91 cases for 2,457 requests. The data also include 200 matched or repeated requests, 417 per-event requests and 1,051 text-model requests. Recorded OpenRouter charges totaled about US$0.0522, excluding connectivity probes.</li>
+<li>The <a href="#crossover">controlled follow-up</a> added 3,528 calls across eight models and 756 more with Jev. These 4,284 calls cost about US$0.0311. The combined archive has 8,409 requests. We report each study separately so the original comparisons retain their weights.</li>
 </ul>
 <details><summary>Requested model identifiers</summary><div id="models"></div></details>
 </section>

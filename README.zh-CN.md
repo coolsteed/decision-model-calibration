@@ -4,7 +4,7 @@
 
 如果题目明确写出硬币出现正面的概率是 **1%**，模型会给出多少？Jev 1.16 同时估计两面的概率时，给正面 **26%**。改成单独询问是否出现正面，它给出 **3%**。尽管概率有偏差，十道正反面概率不相等的题，它都选对了更可能的一面。
 
-这个项目检验决策模型能否还原已知分布、问法如何影响概率估计，以及哪些误差会改变后续决策。2026 年 12 月 26 日，我们测试了 **9 个决策模型、91 个场景**，另用 Gemini 2.5 Flash Lite 做生成式抽样对照，共保存 **4,125 次 API 请求**。其中 3,852 次通过 OpenRouter 发出，另有 273 次发往本地 BEV 服务。
+这个项目检验决策模型能否还原已知分布、问法如何影响概率估计，以及哪些误差会改变后续决策。2026 年 12 月 26 日，我们测试了 **9 个决策模型、91 个场景**，另用 Gemini 2.5 Flash Lite 做生成式抽样对照，两批实验共保存 **8,409 次请求**，其中原实验 4,125 次，措辞和接口对照实验另有 4,284 次。原实验中 3,852 次通过 OpenRouter 发出，另有 273 次发往本地 BEV 服务。
 
 **[中文交互报告](https://www.bolunzhang.com/decision-model-calibration/calibration-report.html)** · [English report](https://www.bolunzhang.com/decision-model-calibration/calibration-report.en.html) · [详细分析](FINDINGS.zh-CN.md) · [复现实验](REPRODUCE.md) · [逐题数据](results/scores.csv)
 
@@ -45,6 +45,14 @@
 </details>
 
 [在报告中对照两次请求与回答](https://www.bolunzhang.com/decision-model-calibration/calibration-report.html#choice-noul)
+
+### 措辞和接口各有多大影响？
+
+[查看控制变量实验](https://www.bolunzhang.com/decision-model-calibration/calibration-report.html#crossover) · [八个模型的汇总](followup/summary.csv) · [首轮原始记录](followup/requests.jsonl) · [Jev 措辞追试](followup/wording.jsonl)
+
+我们重新测试了 1% 硬币，每种条件各发五次请求。Jev 在原版 choice 下平均报 25.8%，只改问题名后报 27.4%。保留 choice 和 A/B 标签，改为直接问正面概率后降至 7.8%。同一句话发给 noul 得到 2.6%。使用 choice 并把标签换成 Yes/No 则得到 2.2%。
+
+在 55 道二元题上，直接提问时 8 个 OpenRouter 模型的 noul 平均误差都更低。改问长期频率后，Kev 和 Clef 的优势方向反转。实验表明措辞和接口都会影响结果，仅凭 API 无法判断服务商在内部如何校准。下方表格沿用原实验的分数。
 
 ## 三种检验
 
@@ -88,6 +96,7 @@ python3 analyze.py
 python3 match.py
 python3 marginal.py
 python3 compare.py
+python3 crossover_report.py
 python3 build_report.py
 ```
 

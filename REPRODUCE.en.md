@@ -4,7 +4,7 @@
 
 ## Recompute the archived results
 
-Use Python 3.10 or later from the project root. The archived run used Python 3.12. The analysis and report builder use the standard library and the files in [results](results/). No credentials or model downloads are needed.
+Use Python 3.10 or later from the project root. The archived run used Python 3.12. The analysis and report builder use the standard library and the files in [results](results/) and [followup](followup/). No credentials or model downloads are needed.
 
 ```sh
 python3 -m unittest -v
@@ -12,10 +12,17 @@ python3 analyze.py
 python3 match.py
 python3 marginal.py
 python3 compare.py
+python3 crossover_report.py
 python3 build_report.py
 ```
 
 The last command generates [English](calibration-report.en.html) and [Chinese](calibration-report.html) HTML files. The reports share [styles](report.css), [interactive logic](report.template.js) and [localized interface strings](report.strings.json). The English [template](report.en.template.html) and [method descriptions](report_en.py) explain the December 26, 2026 run. The narrative, README tables and chart images are specific to this snapshot. If you collect new data, update those interpretations separately.
+
+## Controlled follow-up
+
+[Round one](crossover.py) crossed two wordings with two formats, with separate controls for the question key, original instructions and labels. The [3,528 calls](followup/requests.jsonl) cover 55 cases and eight models. [Round two](wording_check.py) tested Jev alone with [756 calls](followup/wording.jsonl). Each case has equal weight. We average absolute errors within each cell before averaging across cases. Each round tested coin1 and fair five times per condition and all other cases once.
+
+The [analysis script](crossover_analysis.py) defines the contrasts in [summary.csv](followup/summary.csv). The [standalone builder](crossover_report.py) regenerates the CSVs and the Chinese follow-up page. The main builder reads the archived requests directly. To collect new data, run both collection scripts with `--collect` from a fresh working directory with OPENROUTER_API_KEY set. This incurs charges. Keep the two batches separate from the original 4,125 calls.
 
 ## Evidence and file layout
 

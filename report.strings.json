@@ -342,5 +342,41 @@
   "percentEnd": {
     "zh": "%）",
     "en": "%)"
+  },
+  "crossArms": {
+    "zh": "原版 choice|仅改问题名|直接问 · choice A/B|直接问 · noul|频率 · choice A/B|频率 · noul|直接问 · choice Yes/No",
+    "en": "Original choice|Question key changed|Direct · choice A/B|Direct · noul|Frequency · choice A/B|Frequency · noul|Direct · choice Yes/No"
+  },
+  "crossStyles": {
+    "zh": "直接问|只改句式|列举结果后直接问|只问长期频率|列举结果后问频率",
+    "en": "Direct|Rephrased|List + direct|Frequency only|List + frequency"
+  },
+  "crossFormats": {
+    "zh": "模型|直接 choice|直接 noul|频率 choice|频率 noul|直接差值|频率差值",
+    "en": "Model|Direct choice|Direct noul|Frequency choice|Frequency noul|Direct gap|Frequency gap"
+  },
+  "crossSteps": {
+    "zh": "模型|① 改问题名|② 改措辞|③ 换接口|原始差距|Yes/No 与 noul",
+    "en": "Model|1 · Key|2 · Wording|3 · Format|Original gap|Yes/No vs noul"
+  },
+  "crossMoves": {
+    "zh": "模型|换接口|换措辞|choice 改写|noul 改写",
+    "en": "Model|Format change|Wording change|Rephrase choice|Rephrase noul"
+  },
+  "crossWording": {
+    "zh": "问法|choice 误差|noul 误差|硬币 choice|硬币 noul",
+    "en": "Wording|choice error (pp)|noul error (pp)|Coin choice|Coin noul"
+  },
+  "crossScale": {
+    "zh": "横轴从 0% 到 30%。虚线标记真实概率 1%。最后一行保留 choice，只把直接问法的选项标签改为 Yes/No。",
+    "en": "Scale from 0% to 30%. The dashed line marks 1%. The last row tests Yes/No instead of A/B with the direct choice prompt."
+  },
+  "crossTruth": {
+    "zh": "理论概率 ",
+    "en": "True probability "
+  },
+  "crossResults": {
+    "zh": "实验条件|平均预测|误差（百分点）|逐次预测",
+    "en": "Condition|Mean forecast|Error (pp)|Individual forecasts"
   }
 }
