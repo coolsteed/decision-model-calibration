@@ -48,6 +48,13 @@ figcaption{margin-top:6px}
 .note,.rule{background:var(--tealfade);padding:16px 20px;border-radius:6px;color:#164e49}
 .rule{font-size:15px;padding:10px 13px}
 .sectionhead{margin-top:28px}
+#choice-noul{scroll-margin-top:100px;border-top:1px solid var(--line);padding-top:24px}
+#choice-noul h3{margin-bottom:8px}
+#choice-noul .box{display:flex;flex-direction:column}
+#choice-noul .verbatim{font-size:15px}
+#choice-noul .coin-result{margin-top:auto;padding-block:14px 8px}
+#choice-noul .coin-result p{padding-top:10px;border-top:1px solid var(--line);margin-bottom:5px;color:var(--ink)}
+#choice-noul a{font-size:14px}
 .methods{grid-template-columns:1fr;gap:22px}
 .methods article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);padding:0;overflow:hidden}
 .methods article:target{border-color:var(--teal)}

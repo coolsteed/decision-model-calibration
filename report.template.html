@@ -12,7 +12,7 @@
 <div>
 <div class="kicker">9 个决策模型　·　91 个场景　·　4,125 次请求</div>
 <h1>决策模型能还原<br>概率分布吗？</h1>
-<p class="lead">我们告诉模型，下一次抛硬币出现正面的概率只有 <b>1%</b>。Jev 1.16 判断反面更可能出现，但要求它同时估计两面的概率时，它给正面分配了 <b>26%</b> 的概率。换成是非题后，答案变成 <b>3%</b>。</p>
+<p class="lead">我们告诉模型，下一次抛硬币出现正面的概率只有 <b>1%</b>。Jev 1.16 判断反面更可能出现，但要求它同时估计两面的概率时，它给正面分配了 <b>26%</b> 的概率。换成是非题后，答案变成 <b>3%</b>。 <a href="#choice-noul">对照两次请求的原文与结果</a></p>
 <p class="snippet"><strong>选对结果与估准概率是两项能力。</strong><br>11 道明示概率的硬币题中，有 10 道题的正反面概率不同。Jev 在这 10 道题中都选对了概率较大的一面。对 1% 这道题再测五次，正面估计仍在 23% 到 27% 之间。</p>
 </div>
 <figure>
@@ -35,6 +35,33 @@
 </div>
 <div class="note"><b>主指标为总变差距离 TV，单位为百分点。</b> 对每个选项求预测概率与真值之差的绝对值，加总后除以二，再乘 100。二元题只需看正面一项。以 1% 和 26% 为例，整题 TV 为 25 个百分点。TV 越小越好，0 表示所有类别的概率都完全一致。</div>
 <p class="footnote" style="margin-top:12px">共 85 道随机题，其中 55 道二元、30 道多分类，另有 6 道已知结果对照。随机题按题等权。Jev 在 85 道 choice 题上平均 TV 为 11.36 个百分点，预期校准误差（ECE）为 8.74 个百分点。计算 ECE 时，先按首选项的预测概率把题目分入十个等宽区间，在每个区间内求平均预测概率与平均理论命中率的绝对差，再按区间题数加权。这样汇总可能抵消同一区间内方向相反的偏差，TV 则保留了逐题差异。</p>
+<div id="choice-noul" class="sectionhead">
+<h3>同一枚硬币，<code>choice</code> 和 <code>noul</code> 分别问什么？</h3>
+<p>在 Decisions API 中，二元事件可以用两种方式提问。我们用同一段硬币描述分别向 Jev 1.16 发出两次请求。每次都要求模型直接估计概率，无需模拟抛掷。</p>
+<div class="fieldname">两次请求共用的题面原文 <code>state</code></div>
+<div lang="en" class="verbatim"><!--COIN_STATE--></div>
+<div class="two">
+<div class="box">
+<h4 class="red"><code>choice</code> · 为所有选项分配概率</h4>
+<p>要求模型给每个选项分配概率。这道题中，A 代表正面，B 代表反面。</p>
+<div class="fieldname">指令原文</div>
+<div lang="en" class="verbatim"><!--COIN_CHOICE--></div>
+<div class="coin-result"><p>Jev 选择了 B。返回的 <code>probabilities</code> 中，正面为 26%，反面为 74%。</p>
+<strong class="red">绝对误差　26% − 1% = 25 个百分点</strong></div>
+<a href="#inspect" data-case="coin1" data-model="jev" data-trace="main">核查 choice 请求与回答 →</a>
+</div>
+<div class="box">
+<h4 class="teal"><code>noul</code> · 估计单个事件的概率</h4>
+<p>只问一个命题成立的概率。这道题问的是“抛出正面”的概率。</p>
+<div class="fieldname">指令原文</div>
+<div lang="en" class="verbatim"><!--COIN_NOUL--></div>
+<div class="coin-result"><p>Jev 返回 <code>noul = 0.03</code>，即正面概率为 3%。我们再算出反面概率为 1 − 0.03 = 97%。</p>
+<strong class="teal">绝对误差　3% − 1% = 2 个百分点</strong></div>
+<a href="#inspect" data-case="coin1" data-model="jev" data-trace="diag">核查 noul 请求与回答 →</a>
+</div>
+</div>
+<p>这枚硬币只有两种可能的结果，知道正面概率就能确定整个分布。因此，两种问法都可以用正面概率来评分。Jev 的两次估计相差 23 个百分点。实验同时改变了接口类型和提示词措辞，单凭这组对照无法判断差异由哪一项引起。</p>
+</div>
 </section>
 <section id="methods"><div class="sectionno">02　/　实验方法与提示词原文</div><h2>每道题具体怎么问？</h2>
 <p>下方按 18 组随机实验和 1 组已知结果对照列出全部 91 道题。每组默认显示一道算例，切换题目可以查看该组其他题目的英文原文。中文示例和组平均值保持不变。</p>

@@ -364,6 +364,15 @@ def build(lang, pred, raw, chat):
     )
     suffix = ".en" if en else ""
     html = Path(f"report{suffix}.template.html").read_text(encoding="utf-8")
+    choice = raw["coin1"]["jev"]["main"][0]
+    noul = raw["coin1"]["jev"]["diag"][0]
+    assert choice["state"] == noul["state"]
+    for field, value in {
+        "STATE": choice["state"],
+        "CHOICE": choice["questions"]["base"]["instructions"],
+        "NOUL": noul["questions"]["yes"]["instructions"],
+    }.items():
+        html = html.replace(f"<!--COIN_{field}-->", escape(value))
     html = html.replace("/*STYLE*/", Path("report.css").read_text(encoding="utf-8"))
     html = html.replace("/*SCRIPT*/", script)
     html = html.replace(

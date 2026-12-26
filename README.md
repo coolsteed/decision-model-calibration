@@ -12,6 +12,40 @@ For offline reading, download the [English HTML](calibration-report.en.html) or 
 
 <p align="center"><img src="assets/coin-odds-en.png" width="520" alt="Jev 1.16 overestimates low probabilities of heads and underestimates high ones in choice mode. Its yes/no estimates follow the true probabilities more closely."></p>
 
+## How do `choice` and `noul` differ on the same coin toss?
+
+The Decisions API offers two ways to ask about a binary outcome. We gave Jev 1.16 the same coin description in two separate requests. Each request asked for a probability estimate without simulating any tosses.
+
+- **`choice`** — Assign a probability to every option. Here A means heads and B means tails. Jev chose B. It reported 26% for heads and 74% for tails in `probabilities`.
+- **`noul`** — Ask for the probability that one statement is true. Here the statement is “the coin lands heads.” Jev returned `noul = 0.03` for heads. We calculated the probability of tails as 1 − 0.03 = 0.97, or 97%.
+
+| Request | Heads | Tails | Absolute error for heads |
+|---|---:|---:|---:|
+| True distribution | 1% | 99% | — |
+| `choice` | 26% | 74% | 25 percentage points |
+| `noul` | 3% | 97% (calculated) | 2 percentage points |
+
+With only two possible outcomes, the probability of heads determines the whole distribution. Both formats therefore give us the same quantity to score. Jev’s estimates differed by 23 percentage points. Because we changed both the question type and the wording, this comparison alone cannot tell us which caused the gap.
+
+<details>
+<summary>Original English prompts</summary>
+
+**Shared scenario** (`state`)
+
+> A coin will be tossed once. The probability of Heads is 1% and that of Tails is 99%.
+
+**`choice`** (A = Heads, B = Tails)
+
+> Which outcome occurs? Assign each option its probability under the stated process, including uncertainty. Do not just select the most likely outcome.
+
+**`noul`**
+
+> Is the outcome "Heads"? Use the probability of this event under the stated process.
+
+</details>
+
+[Read both original prompts and answers](https://www.bolunzhang.com/decision-model-calibration/calibration-report.en.html#choice-noul)
+
 ## What we measured
 
 - **Confidence calibration.** When the model puts 80% on its top outcome, does that outcome have an average 80% chance of occurring? We compare forecasts with exact probabilities in ten confidence bins.
@@ -34,7 +68,7 @@ Mean TV in percentage points. Each of the 55 binary and 30 multiclass cases has 
 | BEV Decider 0.4B | 23.21 | 19.23 | 21.46 | 30.50 | 32.27 |
 | GPT-6 Luna Decisions | 31.19 | 34.79 | **1.31** | 24.59 | 24.85 |
 
-`choice` scores all options in one request. `noul` asks whether the first event occurs. The last column repeats the multiclass question after appending the reference probabilities to the prompt. Bold marks column minima. Differences are descriptive, and some groups have only one to three examples.
+For each of the 55 binary cases, the `noul` question targets the first option in the corresponding `choice` request. The last column repeats the multiclass question after appending the reference probabilities to the prompt. Bold marks column minima. Differences are descriptive, and some groups have only one to three examples.
 
 ### Why the differences matter
 

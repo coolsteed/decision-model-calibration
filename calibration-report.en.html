@@ -53,6 +53,13 @@ figcaption{margin-top:6px}
 .note,.rule{background:var(--tealfade);padding:16px 20px;border-radius:6px;color:#164e49}
 .rule{font-size:15px;padding:10px 13px}
 .sectionhead{margin-top:28px}
+#choice-noul{scroll-margin-top:100px;border-top:1px solid var(--line);padding-top:24px}
+#choice-noul h3{margin-bottom:8px}
+#choice-noul .box{display:flex;flex-direction:column}
+#choice-noul .verbatim{font-size:15px}
+#choice-noul .coin-result{margin-top:auto;padding-block:14px 8px}
+#choice-noul .coin-result p{padding-top:10px;border-top:1px solid var(--line);margin-bottom:5px;color:var(--ink)}
+#choice-noul a{font-size:14px}
 .methods{grid-template-columns:1fr;gap:22px}
 .methods article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);padding:0;overflow:hidden}
 .methods article:target{border-color:var(--teal)}
@@ -206,7 +213,7 @@ html[lang=en] #matrix th:first-child{max-width:180px;white-space:normal}
 <div>
 <div class="kicker">9 DECISION MODELS · 91 CASES · 4,125 REQUESTS</div>
 <h1>Can decision models recover probability distributions?</h1>
-<p class="lead">We told Jev 1.16 that a coin had a <b>1%</b> chance of heads. It correctly favored tails, but assigned <b>26%</b> to heads when asked to score both outcomes. Asked a yes/no question about heads, it returned <b>3%</b>.</p>
+<p class="lead">We told Jev 1.16 that a coin had a <b>1%</b> chance of heads. It correctly favored tails, but assigned <b>26%</b> to heads when asked to score both outcomes. Asked a yes/no question about heads, it returned <b>3%</b>. <a href="#choice-noul">Compare the two requests</a></p>
 <p class="snippet"><strong>Ranking the outcomes correctly can hide a large probability error.</strong><br>Jev picked the more likely side in all ten unequal-odds cases. Five more calls on the 1% case still put heads between 23% and 27%.</p>
 </div>
 <figure>
@@ -229,6 +236,33 @@ html[lang=en] #matrix th:first-child{max-width:180px;white-space:normal}
 </div>
 <div class="note"><b>We measure error using total variation distance (TV).</b> Sum the absolute differences between predicted and true probabilities across outcomes, divide by two, then multiply by 100 to get percentage points (pp). For a binary event, 26% versus 1% gives 25 pp. Lower is better. Zero means the distributions match exactly.</div>
 <p class="footnote" style="margin-top:12px">The main average weights each of 85 random cases equally. There are 55 binary cases, 30 multiclass cases and six additional controls with observed outcomes. On the 85 choice cases, Jev had a mean TV of 11.36 pp and a top-label expected calibration error (ECE) of 8.74 pp. For ECE we grouped the top forecasts into ten equal-width bins, compared each bin’s mean forecast with the mean true probability of the selected outcome, and weighted absolute gaps by bin size. Opposing errors can cancel within a bin. Per-case TV retains those differences.</p>
+<div id="choice-noul" class="sectionhead">
+<h3>How do <code>choice</code> and <code>noul</code> differ on the same coin toss?</h3>
+<p>The Decisions API offers two ways to ask about a binary outcome. We gave Jev 1.16 the same coin description in two separate requests. Each request asked for a probability estimate without simulating any tosses.</p>
+<div class="fieldname">The identical <code>state</code> in both requests</div>
+<div lang="en" class="verbatim">A coin will be tossed once. The probability of Heads is 1% and that of Tails is 99%.</div>
+<div class="two">
+<div class="box">
+<h4 class="red"><code>choice</code> · Score all outcomes</h4>
+<p>Assign a probability to every option. Here A means heads and B means tails.</p>
+<div class="fieldname">Original instructions</div>
+<div lang="en" class="verbatim">Which outcome occurs? Assign each option its probability under the stated process, including uncertainty. Do not just select the most likely outcome.</div>
+<div class="coin-result"><p>Jev chose B. It reported 26% for heads and 74% for tails in <code>probabilities</code>.</p>
+<strong class="red">Absolute error　26% − 1% = 25 percentage points</strong></div>
+<a href="#inspect" data-case="coin1" data-model="jev" data-trace="main">Inspect the choice request and answer →</a>
+</div>
+<div class="box">
+<h4 class="teal"><code>noul</code> · Estimate one event</h4>
+<p>Ask for the probability that one statement is true. Here the statement is “the coin lands heads.”</p>
+<div class="fieldname">Original instructions</div>
+<div lang="en" class="verbatim">Is the outcome &quot;Heads&quot;? Use the probability of this event under the stated process.</div>
+<div class="coin-result"><p>Jev returned <code>noul = 0.03</code> for heads. We calculated the probability of tails as 1 − 0.03 = 0.97, or 97%.</p>
+<strong class="teal">Absolute error　3% − 1% = 2 percentage points</strong></div>
+<a href="#inspect" data-case="coin1" data-model="jev" data-trace="diag">Inspect the noul request and answer →</a>
+</div>
+</div>
+<p>With only two possible outcomes, the probability of heads determines the whole distribution. Both formats therefore give us the same quantity to score. Jev’s estimates differed by 23 percentage points. Because we changed both the question type and the wording, this comparison alone cannot tell us which caused the gap.</p>
+</div>
 </section>
 <section id="methods"><div class="sectionno">02 / METHODS &amp; ORIGINAL PROMPTS</div><h2>What did we ask the models?</h2>
 <p>All 91 cases appear below in 18 groups of random scenarios and one group of controls. Each group opens on a worked example. The menu changes the original prompt while the explanation and group mean stay fixed.</p>

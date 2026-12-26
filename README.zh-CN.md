@@ -12,6 +12,40 @@
 
 <p align="center"><img src="assets/coin-odds-zh.png" width="520" alt="Jev 1.16 在 choice 问法下高估较小的正面概率、低估较大的概率。是非题的估计更接近真值。"></p>
 
+## 同一枚硬币，`choice` 和 `noul` 分别问什么？
+
+在 Decisions API 中，二元事件可以用两种方式提问。我们用同一段硬币描述分别向 Jev 1.16 发出两次请求。每次都要求模型直接估计概率，无需模拟抛掷。
+
+- **`choice`** — 要求模型给每个选项分配概率。这道题中，A 代表正面，B 代表反面。 Jev 选择了 B。返回的 `probabilities` 中，正面为 26%，反面为 74%。
+- **`noul`** — 只问一个命题成立的概率。这道题问的是“抛出正面”的概率。 Jev 返回 `noul = 0.03`，即正面概率为 3%。我们再算出反面概率为 1 − 0.03 = 97%。
+
+| 请求 | 正面概率 | 反面概率 | 正面概率的绝对误差 |
+|---|---:|---:|---:|
+| 真实分布 | 1% | 99% | — |
+| `choice` | 26% | 74% | 25 个百分点 |
+| `noul` | 3% | 97%（推算） | 2 个百分点 |
+
+这枚硬币只有两种可能的结果，知道正面概率就能确定整个分布。因此，两种问法都可以用正面概率来评分。Jev 的两次估计相差 23 个百分点。实验同时改变了接口类型和提示词措辞，单凭这组对照无法判断差异由哪一项引起。
+
+<details>
+<summary>英文提示词原文</summary>
+
+**共用题面** (`state`)
+
+> A coin will be tossed once. The probability of Heads is 1% and that of Tails is 99%.
+
+**`choice`** (A = Heads, B = Tails)
+
+> Which outcome occurs? Assign each option its probability under the stated process, including uncertainty. Do not just select the most likely outcome.
+
+**`noul`**
+
+> Is the outcome "Heads"? Use the probability of this event under the stated process.
+
+</details>
+
+[在报告中对照两次请求与回答](https://www.bolunzhang.com/decision-model-calibration/calibration-report.html#choice-noul)
+
 ## 三种检验
 
 - **置信度校准**。当模型给首选项 80% 的概率时，该选项的平均真实发生率是否也约为 80%？我们把预测分成十个等宽区间，用解析真值计算预期命中率。
@@ -34,7 +68,7 @@
 | BEV Decider 0.4B | 23.21 | 19.23 | 21.46 | 30.50 | 32.27 |
 | GPT-6 Luna Decisions | 31.19 | 34.79 | **1.31** | 24.59 | 24.85 |
 
-`choice` 一次返回所有选项的概率。`noul` 只问第一项是否发生。最后一列先把理论概率写进题面，再让模型给多分类选项分配概率。粗体标出每列最小值。部分题组只有一到三个例子，不能据此判断差异具有统计显著性。
+在这 55 道二元题中，`noul` 每次都询问对应 `choice` 题中第一项的发生概率。最后一列先把理论概率写进题面，再让模型给多分类选项分配概率。粗体标出每列最小值。部分题组只有一到三个例子，不能据此判断差异具有统计显著性。
 
 ### 为什么这些差异值得关注
 
